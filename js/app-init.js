@@ -57,12 +57,22 @@ async function solicitarRecuperacao(){
  try{
  var retorno=location.origin+location.pathname;
  var resp=await fetch(SB_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(retorno),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email})});
- if(resp.status===429){
-  err.textContent='Muitas tentativas seguidas. Aguarde antes de pedir outro link e confira sua caixa de entrada.';
+ var payload=null;
+ try{payload=await resp.clone().json();}catch(e){}
+ var authCode=payload&&(payload.code||payload.error_code);
+ if(resp.status===429||authCode==='over_email_send_rate_limit'){
+  err.textContent='Muitas tentativas seguidas: o limite de envio do Supabase foi atingido. Para enviar agora, configure SMTP próprio nas configurações de autenticação do projeto.';
   err.style.display='block';
   return;
  }
- if(!resp.ok)throw Error('Falha');
+ if(!resp.ok){
+  if(authCode==='redirect_uri_not_allowed'){
+   err.textContent='O Supabase bloqueou o endereço de retorno. Autorize http://localhost:3000/** em Authentication > URL Configuration.';
+   err.style.display='block';
+   return;
+  }
+  throw Error('Falha');
+ }
  err.textContent='Se o endereço estiver cadastrado, você receberá instruções por e-mail.';
  }catch(e){err.textContent='Não foi possível solicitar a recuperação. Tente novamente mais tarde.';}
  finally{_recoverEmCurso=false;button.disabled=false;err.style.display='block';}
