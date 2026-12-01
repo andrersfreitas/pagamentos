@@ -31,7 +31,7 @@
   </div>
   <span class="topbar-title">NOVATRANS | Financeiro</span><button type="button" id="tema-toggle" onclick="setTema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro">☾</button>
   <span class="topbar-sub" id="topbar-count">Ambiente de testes</span>
-  <button class="btn-backup" onclick="sairSessao()" title="Encerrar sessão">Sair</button><span id="perfil-badge" class="perfil-badge perfil-adm" style="display:none"></span>
+  <button class="btn-backup" id="nt-audit-button" hidden onclick="abrirAuditoria()">Auditoria</button><button class="btn-backup" onclick="sairSessao()" title="Encerrar sessão">Sair</button><span id="perfil-badge" class="perfil-badge perfil-adm" style="display:none"></span>
   <span id="autosave-badge" style="display:none;background:#dcfce7;color:#15803d;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #bbf7d0">&#x2713; Salvo automaticamente</span>
 
   <!-- Versão compacta do status, só aparece no mobile -->
@@ -729,5 +729,6 @@
 <script src="js/export.js"></script>
 <script src="js/app-init.js"></script>
 <script src="js/frota.js"></script>
+<dialog id="nt-audit-dialog" style="width:min(850px,94vw);max-height:85vh;overflow:auto;border:1px solid #aaa;border-radius:12px;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Histórico de alterações</h2><button type="button" onclick="document.getElementById('nt-audit-dialog').close()">Fechar</button></div><p>Últimas 100 operações registradas.</p><div id="nt-audit-content"></div></dialog>
 </body>
 </html>
