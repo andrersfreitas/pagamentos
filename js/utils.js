@@ -101,7 +101,7 @@ function computeConsStats(data){
     vOk:vOk, vLate:vLate, vDue:vDue, vOpen:vOpen,
     tickCte:tickCte, nCte:nCte, tickNfs:tickNfs, nNfs:nNfs,
     pmr: pmrN>0 ? Math.round(pmrSoma/pmrN) : 0,
-    txInadPct: data.length>0 ? (tdue/data.length*100) : 0
+    txInadPct: (nCte+nNfs)>0 ? (tdue/(nCte+nNfs)*100) : 0
   };
 }
 function bCls(t){ return t==='CTe'?'b-cte':'b-nfs'; }
