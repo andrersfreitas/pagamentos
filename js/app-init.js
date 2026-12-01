@@ -1,3 +1,4 @@
+var _cacheOperacional = {data:Object.create(null),getItem:function(k){return this.data[k]||null;},setItem:function(k,v){this.data[k]=v;},removeItem:function(k){delete this.data[k];}};
 // ── LOGIN ──────────────────────────────────────────────────
 var _perfilAtual = '';
 async function fazerLogin(){
@@ -149,7 +150,7 @@ function initFrete(){
 function carregarFrete(){
   if(!_sbOnline){
     try{
-      var cached = localStorage.getItem('novatrans_v2_tabela_frete_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_tabela_frete_cache');
       if(cached) FRETE = JSON.parse(cached);
     }catch(e){}
     return Promise.resolve();
@@ -166,12 +167,12 @@ function carregarFrete(){
               pedagio_volta:(r.pedagio_volta!=null ? parseFloat(r.pedagio_volta) : null),
               pickup:parseFloat(r.pickup)||0, truck:parseFloat(r.truck)||0, carreta:parseFloat(r.carreta)||0};
     });
-    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
   })
   .catch(function(e){
     console.warn('Erro ao carregar tabela_frete, usando cache:', e);
     try{
-      var cached = localStorage.getItem('novatrans_v2_tabela_frete_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_tabela_frete_cache');
       if(cached) FRETE = JSON.parse(cached);
     }catch(e2){}
   });
@@ -507,7 +508,7 @@ function salvarRota(){
     } else {
       FRETE.push(item);
     }
-    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
     fecharModalRota();
     filtrarFrete();
     renderCardsFrete();
@@ -533,7 +534,7 @@ function excluirRota(id, fecharModal){
   .then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     FRETE = FRETE.filter(function(x){return x.id!==id;});
-    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
     if(_rotaExpandidaId === id) _rotaExpandidaId = null;
     if(fecharModal) fecharModalRota();
     filtrarFrete();
@@ -558,7 +559,7 @@ var _coletaEditGrupo = null;
 function carregarColetas(){
   if(!_sbOnline){
     try{
-      var cached = localStorage.getItem('novatrans_v2_coletas_adicionais_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_coletas_adicionais_cache');
       if(cached) COLETAS = JSON.parse(cached);
     }catch(e){}
     return Promise.resolve();
@@ -572,12 +573,12 @@ function carregarColetas(){
     rows.forEach(function(r){
       COLETAS[r.grupo] = {pickup:r.pickup, truck:r.truck, carreta:r.carreta};
     });
-    try{ localStorage.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
   })
   .catch(function(e){
     console.warn('Erro ao carregar coletas_adicionais, usando cache:', e);
     try{
-      var cached = localStorage.getItem('novatrans_v2_coletas_adicionais_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_coletas_adicionais_cache');
       if(cached) COLETAS = JSON.parse(cached);
     }catch(e2){}
   });
@@ -659,7 +660,7 @@ function salvarColeta(grupo){
   .then(function(resultado){
     var salvo = Array.isArray(resultado) ? resultado[0] : resultado;
     COLETAS[grupo] = {pickup:salvo.pickup, truck:salvo.truck, carreta:salvo.carreta};
-    try{ localStorage.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
     renderColetasPainel();
   })
   .catch(function(e){
