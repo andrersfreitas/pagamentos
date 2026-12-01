@@ -109,6 +109,7 @@ function setTema(t){
   _atualizarBtnsTema(t);
 }
 function _atualizarBtnsTema(t){
+ var toggle=document.getElementById('tema-toggle'); if(toggle){var dark=document.documentElement.getAttribute('data-theme')==='dark';toggle.textContent=dark?'☀':'☾';toggle.setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');toggle.title=toggle.getAttribute('aria-label');}
   ['light','dark','system'].forEach(function(k){
     var btn=document.getElementById('tema-btn-'+k);
     if(!btn) return;
@@ -127,7 +128,7 @@ function _atualizarBtnsTema(t){
   var saved=localStorage.getItem('tema_pref')||'system';
   _aplicarTema(saved);
   _temaSysMq.addEventListener('change',function(){
-    if((localStorage.getItem('tema_pref')||'system')==='system') _aplicarTema('system');
+    if((localStorage.getItem('tema_pref')||'system')==='system'){_aplicarTema('system');_atualizarBtnsTema('system');}
   });
   window.addEventListener('DOMContentLoaded',function(){ _atualizarBtnsTema(saved); });
 })();
