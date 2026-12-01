@@ -140,6 +140,7 @@ function parseXMLNFS(xml){
 }
 
 function processFile(tipo,input){
+  if(!podeGravar()||_syncEmCurso)return;
   var file=input.files[0]; if(!file)return;
   var name=file.name.toLowerCase();
   var isXML=name.endsWith('.xml');
@@ -185,6 +186,7 @@ function processFile(tipo,input){
 // passo: se as colunas não batem com nenhum alias conhecido, abre o mapeamento
 // manual (lembrando a escolha pra próxima vez); senão, vai direto pra prévia.
 function _handleParsedRows(tipo, rows, sourceLabel){
+  if(!podeGravar()||_syncEmCurso)return;
   var result=_parseRows(tipo, rows);
   if(result.items.length===0 && rows.length>0){
     var headers=Object.keys(rows[0]);
@@ -453,6 +455,7 @@ function cancelarMapeamento(){
 }
 
 function confirmarMapeamento(){
+  if(!podeGravar()||_syncEmCurso)return;
   var headers=Object.keys(_mapRows[0]);
   var fields={};
   headers.forEach(function(h,i){
@@ -682,6 +685,7 @@ function cancelarPreviewImportacao(){
 }
 
 function confirmarPreviewImportacao(){
+  if(!podeGravar()||_syncEmCurso)return;
   var selecionados=[];
   _previewItems.forEach(function(it,idx){
     var chk=document.getElementById('prev-row-'+idx).querySelector('input[type=checkbox]');
@@ -800,6 +804,7 @@ function mostrarConfirmacaoXML(tipo, parsed, errors, pagMap){
 }
 
 function confirmarXML(){
+  if(!podeGravar()||_syncEmCurso)return;
   var tipo   = window._xmlTipo;
   var parsed = window._xmlParsed;
   var errors = window._xmlErrors;
@@ -863,7 +868,7 @@ function handlePagImport(newItems,errors){
   });
   semDup.forEach(function(item){
     PAG_OJI.push(item);
-    CONS.forEach(function(c){if(c.doc===item.doc){c.pgto=item.data;var s=calcSt(item.data,c.venc);c.stKey=s.key;c.stLbl=s.lbl;}});
+    CONS.forEach(function(c){if(c.doc===item.doc){c.pgto=item.data;recalcStatus(c);}});
   });
   syncMO();
   if(duplicatas.length>0){
@@ -997,6 +1002,7 @@ function parseBRL(s){
 }
 
 function manualAdd(tipo){
+  if(!podeGravar()||_syncEmCurso)return;
   var msgId='msg-m'+tipo;
   var msg=document.getElementById(msgId);
   msg.style.display='none';
@@ -1050,7 +1056,7 @@ function manualAdd(tipo){
       openModal(); return;
     }
     PAG_OJI.push(obj);
-    CONS.forEach(function(c){if(c.doc===doc){c.pgto=data;var s=calcSt(data,c.venc);c.stKey=s.key;c.stLbl=s.lbl;}});
+    CONS.forEach(function(c){if(c.doc===doc){c.pgto=data;recalcStatus(c);}});
     syncMO();
     msg.className='smsg msg-ok';
     msg.textContent='\u2713 Pagamento do doc '+doc+' registrado com sucesso!';
@@ -1151,6 +1157,7 @@ function cancelModal(){
 }
 
 function confirmModal(){
+  if(!podeGravar()||_syncEmCurso)return;
   var pendentes=_modalQueue.filter(function(d){return d.decisao===null;});
   if(pendentes.length>0){
     alert('Ainda h\u00e1 '+pendentes.length+' documento(s) sem decis\u00e3o. Por favor escolha o que fazer com cada um, ou use os bot\u00f5es "Manter todos" / "Substituir todos".');
@@ -1160,32 +1167,32 @@ function confirmModal(){
   if(_modalTipo==='pag'){
     _modalQueue.forEach(function(d){
       if(d.decisao==='keep') return;
-      if(d.decisao==='replace'){
-        // remover o original do PAG_OJI
-        for(var i=PAG_OJI.length-1;i>=0;i--){
-          if(PAG_OJI[i].doc===d.novo.doc){PAG_OJI.splice(i,1);break;}
-        }
+      if(d.decisao==='replace' && PAG_OJI.includes(d.existente)){
+        Object.assign(d.existente,d.novo);
         replaced++;
+      }else{
+        PAG_OJI.push(d.novo);
+        added++;
       }
-      // 'both' ou 'replace' → adicionar novo
-      PAG_OJI.push(d.novo);
       CONS.forEach(function(c){
-        if(c.doc===d.novo.doc){c.pgto=d.novo.data;var s=calcSt(d.novo.data,c.venc);c.stKey=s.key;c.stLbl=s.lbl;}
+        if(c.doc===d.novo.doc){
+          c.pgto=d.novo.data;
+          recalcStatus(c);
+        }
       });
-      added++;
     });
     syncMO();
   } else {
     _modalQueue.forEach(function(d){
       if(d.decisao==='keep') return;
-      if(d.decisao==='replace'){
-        // remover o original do CONS
-        var idx=CONS.indexOf(d.existente);
-        if(idx>=0) CONS.splice(idx,1);
+      if(d.decisao==='replace' && CONS.includes(d.existente)){
+        Object.assign(d.existente,d.novo);
+        recalcStatus(d.existente);
         replaced++;
+      }else{
+        CONS.push(d.novo);
+        added++;
       }
-      CONS.push(d.novo);
-      added++;
     });
     syncMC();
   }

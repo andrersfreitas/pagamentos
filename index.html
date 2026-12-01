@@ -3,35 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema de Pagamentos NFS-e &amp; CTe</title>
+<meta name="referrer" content="no-referrer">
+<title>Novatrans 2.0 | Financeiro</title>
 <link rel="stylesheet" href="style.css">
 
+</head>
 <body>
 
 <div class="login-bg" id="login-bg">
-  <div class="login-box">
+  <form class="login-box" onsubmit="event.preventDefault();fazerLogin()">
     <div class="login-logo">
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
     </div>
     <div class="login-title">Pagamentos NFS-e & CTe</div>
     <div class="login-sub">Novatrans Log&#xED;stica &mdash; Acesso restrito</div>
-    <label class="login-label" for="login-email">E-mail</label><input class="login-input" type="email" id="login-email" autocomplete="username"><label class="login-label" for="login-input">Senha de acesso</label>
+    <label class="login-label" for="login-email">E-mail</label><input class="login-input" type="email" id="login-email" autocomplete="username" required><label class="login-label" for="login-input">Senha de acesso</label>
     <input class="login-input" type="password" id="login-input" placeholder="Digite a senha..."
-      onkeydown="if(event.key==='Enter')fazerLogin()">
-    <button class="login-btn" onclick="fazerLogin()">Entrar</button>
+      autocomplete="current-password" required>
+    <button class="login-btn" type="submit">Entrar</button>
     <button type="button" id="login-recover" onclick="solicitarRecuperacao()">Esqueci minha senha</button>
-    <div class="login-err" id="login-err">Senha incorreta. Tente novamente.</div>
-  </div>
+    <div class="login-err" id="login-err" role="status">Senha incorreta. Tente novamente.</div>
+  </form>
 </div>
 
-
+<div id="nt-app" inert aria-hidden="true">
 <div class="topbar">
   <div class="logo">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
   </div>
   <span class="topbar-title">NOVATRANS | Financeiro</span><button type="button" id="tema-toggle" onclick="setTema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro">☾</button>
   <span class="topbar-sub" id="topbar-count">Ambiente de testes</span>
-  <button class="btn-backup" id="nt-audit-button" hidden onclick="abrirAuditoria()">Auditoria</button><button class="btn-backup" onclick="sairSessao()" title="Encerrar sessão">Sair</button><span id="perfil-badge" class="perfil-badge perfil-adm" style="display:none"></span>
+  <button class="btn-backup" id="nt-audit-button" hidden onclick="abrirAuditoria()">Auditoria</button><button class="btn-backup" onclick="sairSessao(true)" title="Encerrar sessão">Sair</button><span id="perfil-badge" class="perfil-badge perfil-adm" style="display:none"></span>
   <span id="autosave-badge" style="display:none;background:#dcfce7;color:#15803d;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #bbf7d0">&#x2713; Salvo automaticamente</span>
 
   <!-- Versão compacta do status, só aparece no mobile -->
@@ -42,7 +44,7 @@
   <div style="flex:1"></div>
 
   <!-- Botões completos — visíveis no desktop -->
-  <label id="btn-restaurar" class="btn-backup btn-acoes-desktop" style="background:#78716c;cursor:pointer" title="Restaurar dados de um backup JSON">
+  <label id="btn-restaurar" class="btn-backup btn-acoes-desktop" style="background:#78716c;cursor:pointer" title="Restaurar documentos e pagamentos de um backup JSON">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
     Restaurar
     <input type="file" accept=".json" style="display:none" onchange="restaurarBackup(this)">
@@ -66,12 +68,12 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
     </button>
     <div id="dropdown-acoes-mobile" style="display:none;position:absolute;top:38px;right:0;background:#fff;border:1px solid #e7e5e4;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:170px;z-index:500;overflow:hidden">
-      <label id="btn-restaurar-mobile" style="display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:1px solid #f5f5f4">
+      <label id="btn-restaurar-mobile" class="nt-admin-only" style="display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:1px solid #f5f5f4">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
-        Restaurar backup
+        Restaurar financeiro
         <input type="file" accept=".json" style="display:none" onchange="restaurarBackup(this); toggleMenuAcoesMobile();">
       </label>
-      <button onclick="fazerBackup(); toggleMenuAcoesMobile();" style="display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;border:none;background:#fff;width:100%;text-align:left">
+      <button class="nt-admin-only" onclick="fazerBackup(); toggleMenuAcoesMobile();" style="display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;border:none;background:#fff;width:100%;text-align:left">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Gerar backup
       </button>
@@ -83,14 +85,14 @@
 <div id="sync-detalhe-mobile" style="display:none;background:#fafaf9;border-bottom:1px solid #e7e5e4;padding:8px 12px;font-size:12px;color:#78716c"></div>
 
 <div class="tabs">
-  <div class="tab active" onclick="showTab('home')">&#x1F3E0; Home</div>
-  <div class="tab" onclick="showTab('dashboard')">&#x1F4C8; Dashboard</div>
-  <div class="tab" onclick="showTab('consolidado')">&#x1F4CA; Consolidado</div>
-  <div class="tab" onclick="showTab('oji')">&#x1F4B0; Pagamentos Oji</div>
-  <div class="tab" onclick="showTab('pdf')">&#x1F4C4; Relat&#xF3;rio PDF</div>
-  <div class="tab" onclick="showTab('upload')">&#x2B06;&#xFE0F; Importar Dados</div>
-  <div class="tab" onclick="showTab('frete')">&#x1F69A; Tabela de Frete</div>
-  <div class="tab" onclick="showTab('piso')">&#x2696;&#xFE0F; Piso ANTT</div>
+  <button type="button" class="tab active" onclick="showTab('home')">&#x1F3E0; Home</button>
+  <button type="button" class="tab" onclick="showTab('dashboard')">&#x1F4C8; Dashboard</button>
+  <button type="button" class="tab" onclick="showTab('consolidado')">&#x1F4CA; Consolidado</button>
+  <button type="button" class="tab" onclick="showTab('oji')">&#x1F4B0; Pagamentos Oji</button>
+  <button type="button" class="tab" onclick="showTab('pdf')">&#x1F4C4; Relat&#xF3;rio PDF</button>
+  <button type="button" class="tab" onclick="showTab('upload')">&#x2B06;&#xFE0F; Importar Dados</button>
+  <button type="button" class="tab" onclick="showTab('frete')">&#x1F69A; Tabela de Frete</button>
+  <button type="button" class="tab" onclick="showTab('piso')">&#x2696;&#xFE0F; Piso ANTT</button>
 </div>
 
 <div class="main">
@@ -717,6 +719,7 @@
   </div>
 </div>
 
+</div>
 <script src="js/data.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/ui-core.js"></script>

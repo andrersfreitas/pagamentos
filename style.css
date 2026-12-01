@@ -19,7 +19,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .modal-btn-confirm{background:#2563eb;color:#fff}
 .topbar-sub{font-size:12px;color:#a8a29e}
 .tabs{display:flex;gap:2px;background:#f5f5f4;padding:0 24px;border-bottom:1px solid #e7e5e4;overflow-x:auto}
-.tab{padding:12px 18px;font-size:13px;font-weight:500;color:#78716c;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;user-select:none}
+.tab{border:0;background:transparent;font-family:inherit;padding:12px 18px;font-size:13px;font-weight:500;color:#78716c;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;user-select:none}
 .tab:hover{color:#1c1917}
 .tab.active{color:#1c1917;border-bottom-color:#1c1917}
 .main{max-width:1280px;margin:0 auto;padding:24px}
@@ -343,8 +343,7 @@ body.modo-consulta .mtab{pointer-events:none}
   .tab{padding:9px 7px;font-size:11px}
   .topbar-title{font-size:12px}
   .form-grid{grid-template-columns:1fr}
-  #page-consolidado thead th:nth-child(7),
-  #page-consolidado tbody td:nth-child(7){display:none} /* Veículo no mobile pequeno */
+
 }
 
 
@@ -561,3 +560,20 @@ html:not([data-theme="dark"]) body .panel{border-color:#e0e0e0;border-radius:14p
 .topbar{border-bottom:3px solid #d98428}.tabs .tab.active{background:#d98428;color:#171717!important}.login-btn{background:#d98428;color:#171717}#tema-toggle{background:transparent;color:#fff;border:1px solid #aaa;border-radius:8px;min-width:40px;min-height:36px;flex-shrink:0;font-size:18px}[data-theme="dark"] .topbar,[data-theme="dark"] .tabs{background:#242424}
 
 .nt-caixa-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.2);font-variant-numeric:tabular-nums}.nt-caixa-row strong{color:inherit}.nt-caixa-row:last-child{border-bottom:0}
+
+/* Estado de acesso e controles da versão de homologação. */
+[hidden]{display:none!important}
+body.modo-consulta .nt-admin-only,
+body.modo-consulta #btn-drive{display:none!important}
+.login-bg{overflow-y:auto}
+.login-box:has(#nova-senha) label{display:block;margin-top:12px}
+#login-recover{display:block;margin:12px auto 0;border:0;background:transparent;color:inherit;text-decoration:underline}
+.topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nt-audit-dialog{width:min(720px,calc(100% - 24px));max-height:85vh;overflow:auto}
+@media(max-width:700px){
+  .topbar .btn-backup{padding:0 8px}
+  .topbar .perfil-badge,.topbar .logo{display:none}
+}
+@media(max-height:480px){
+  .login-bg{align-items:safe center}
+}

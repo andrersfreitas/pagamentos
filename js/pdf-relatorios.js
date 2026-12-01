@@ -161,7 +161,7 @@ function buildPDFHTML(data){
   // Resumo por veículo
   var veiHTML='';
   if(porVei){
-    var veis={};
+    var veis=Object.create(null);
     data.forEach(function(r){
       var v=r.vei||'Sem placa';
       if(!veis[v])veis[v]={n:0,val:0,pval:0,due:0};
@@ -171,7 +171,7 @@ function buildPDFHTML(data){
     });
     var vRows=Object.keys(veis).sort(function(a,b){return veis[b].val-veis[a].val;}).map(function(v){
       var d=veis[v],pct=d.val>0?Math.round(d.pval/d.val*100):0;
-      return '<tr><td style="padding:5px 8px;font-weight:600">'+v+'</td>'
+      return '<tr><td style="padding:5px 8px;font-weight:600">'+ntEscape(v)+'</td>'
         +'<td style="padding:5px 8px;text-align:center">'+d.n+'</td>'
         +'<td style="padding:5px 8px;text-align:right">'+fR(d.val)+'</td>'
         +'<td style="padding:5px 8px;text-align:right;color:#16a34a">'+fR(d.pval)+'</td>'
@@ -233,12 +233,12 @@ function buildPDFHTML(data){
     var _stc=stColors(r.stKey), sc=_stc.sc, bg=_stc.bg;
     return '<tr style="border-bottom:1px solid #f5f5f4">'
       +'<td style="padding:5px 8px;font-weight:600">'+r.doc+'</td>'
-      +'<td style="padding:5px 8px;color:'+(r.tipo==='CTe'?'#5b21b6':'#065f46')+';font-weight:600">'+r.tipo+'</td>'
+      +'<td style="padding:5px 8px;color:'+(r.tipo==='CTe'?'#5b21b6':'#065f46')+';font-weight:600">'+ntEscape(r.tipo)+'</td>'
       +'<td style="padding:5px 8px">'+fD(r.em)+'</td>'
       +'<td style="padding:5px 8px">'+fD(r.venc)+'</td>'
       +'<td style="padding:5px 8px">'+(r.pgto?fD(r.pgto):'\u2014')+'</td>'
       +'<td style="padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums">'+fR(r.val)+'</td>'
-      +'<td style="padding:5px 8px">'+(r.vei||'\u2014')+'</td>'
+      +'<td style="padding:5px 8px">'+ntEscape(r.vei||'\u2014')+'</td>'
       +'<td style="padding:5px 8px"><span style="background:'+bg+';color:'+sc+';padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap">'+r.stLbl+'</span></td>'
       +'</tr>';
   }).join('');
@@ -440,12 +440,12 @@ function previewPDF(){
       var _stc=stColors(r.stKey), sc=_stc.sc, bg=_stc.bg;
       return '<tr style="border-bottom:1px solid '+cRowBorder+';background:'+cBg+';">'
         +'<td style="padding:6px 10px;font-weight:600;color:'+cText+'">'+r.doc+'</td>'
-        +'<td style="padding:6px 10px;color:'+cText+'">'+r.tipo+'</td>'
+        +'<td style="padding:6px 10px;color:'+cText+'">'+ntEscape(r.tipo)+'</td>'
         +'<td style="padding:6px 10px;color:'+cText+'">'+fD(r.em)+'</td>'
         +'<td style="padding:6px 10px;color:'+cText+'">'+fD(r.venc)+'</td>'
         +'<td style="padding:6px 10px;color:'+cText+'">'+(r.pgto?fD(r.pgto):'\u2014')+'</td>'
         +'<td style="padding:6px 10px;text-align:right;color:'+cText+'">'+fR(r.val)+'</td>'
-        +'<td style="padding:6px 10px;color:'+cText+'">'+(r.vei||'\u2014')+'</td>'
+        +'<td style="padding:6px 10px;color:'+cText+'">'+ntEscape(r.vei||'\u2014')+'</td>'
         +'<td style="padding:6px 10px"><span style="background:'+bg+';color:'+sc+';padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap">'+r.stLbl+'</span></td>'
         +'</tr>';
     }).join('')

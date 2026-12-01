@@ -12,6 +12,15 @@ var _cacheFinanceiro = null;
 var cacheFinanceiro = {getItem:function(){return _cacheFinanceiro;},setItem:function(k,v){_cacheFinanceiro=v;},removeItem:function(){_cacheFinanceiro=null;}};
 var _syncEmCurso = false;
 var _syncPendente = false;
+var _exclusoes = {consolidado:new Map(), pagamentos_oji:new Map()};
+
+function removerRegistro(tabela, itens, idx){
+  if(!podeGravar() || _syncEmCurso || !itens[idx]) return false;
+  var item=itens[idx];
+  if(item.id) _exclusoes[tabela].set(item.id, true);
+  itens.splice(idx,1);
+  return true;
+}
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
 // Sincronização por registro (consolidado/pagamentos_oji): em vez de apagar
@@ -130,113 +139,47 @@ function autoSave(){
   if(!podeGravar()){ setBadge('Gravação bloqueada: dados não confirmados ou acesso restrito', false); return; }
   CONS.forEach(recalcStatus);
 
-  // \u2500\u2500 TRAVA DE SEGURAN\u00c7A CONTRA QUEDA SUSPEITA DE DADOS \u2500\u2500
-  // sincronizarSupabase() apaga tudo na nuvem e reinsere o que est\u00e1 em
-  // mem\u00f3ria. Se por qualquer bug/timing os arrays CONS/PAG_OJI estiverem
-  // suspeitosamente menores que o \u00faltimo cache confi\u00e1vel (ex: caiu a zero,
-  // ou caiu mais da metade), interrompe ANTES de sobrescrever o cache local
-  // e ANTES de sincronizar \u2014 evita repetir a perda de dados dos Pagamentos Oji.
-  var cacheAnteriorRaw = cacheFinanceiro.getItem(LS_KEY);
-  var cacheAnterior = null;
-  try{ if(cacheAnteriorRaw) cacheAnterior = JSON.parse(cacheAnteriorRaw); }catch(e){}
-  if(cacheAnterior){
-    var qtdConsAntes = (cacheAnterior.CONS||[]).length;
-    var qtdPagAntes  = (cacheAnterior.PAG_OJI||[]).length;
-    var quedaCons = qtdConsAntes>=5 && CONS.length    < qtdConsAntes*0.5;
-    var quedaPag  = qtdPagAntes>=5  && PAG_OJI.length  < qtdPagAntes*0.5;
-    if(quedaCons || quedaPag){
-      console.error('autoSave BLOQUEADO \u2014 queda suspeita de dados em mem\u00f3ria:',
-        {consAntes:qtdConsAntes, consAgora:CONS.length, pagAntes:qtdPagAntes, pagAgora:PAG_OJI.length});
-      setBadge('\u26a0 Sincroniza\u00e7\u00e3o bloqueada \u2014 queda suspeita (Consolidado '+qtdConsAntes+'\u2192'+CONS.length+' \u00b7 Oji '+qtdPagAntes+'\u2192'+PAG_OJI.length+'). Recarregue a p\u00e1gina antes de continuar.', false);
-      return;
-    }
-  }
-
   // Sincronizar com Supabase
-  sincronizarSupabase();
+  return sincronizarSupabase();
 }
 
 function mapConsParaSupabase(r){
-  return {doc:r.doc, tipo:r.tipo, em:r.em||null, venc:r.venc||null, pgto:r.pgto||null, val:r.val, vei:r.vei||null, cancelado:!!r.cancelado};
+  return {doc:r.doc, tipo:r.tipo, em:r.em||null, venc:r.venc||null, pgto:r.pgto||null, val:r.val==null?null:Number(r.val), vei:r.vei==null?null:r.vei, cancelado:!!r.cancelado};
 }
 function mapPagParaSupabase(r){
-  return {doc:r.doc, data:r.data||null, valor:r.valor};
+  return {doc:r.doc, data:r.data||null, valor:r.valor==null?null:Number(r.valor)};
 }
 
-// Sincroniza uma tabela registro por registro, NUNCA apagando tudo de uma
-// vez: exclui só os ids que saíram da lista local, atualiza só os registros
-// cujo conteúdo mudou desde a última sincronização (via fingerprint) e
-// insere só os que ainda não têm id. Isso elimina o "apaga tudo e
-// reinsere" que causava risco de perda de dados em caso de bug/timing.
-function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaSupabase){
-  var idsAtuais = {};
-  itens.forEach(function(r){ if(r.id) idsAtuais[r.id] = true; });
-  var idsRemovidos = idsCarregados.filter(function(id){ return !idsAtuais[id]; });
-
-  if(!podeGravar()) return Promise.reject(new Error('Gravação bloqueada'));
-  if(idsRemovidos.length) return Promise.reject(new Error('Exclusão implícita bloqueada'));
-  var reqs = [];
-
-  idsRemovidos.forEach(function(id){
-    reqs.push(
-      sbFetch(nomeTabela+'?id=eq.'+id, {method:'DELETE', headers:Object.assign({},sbHeaders(),{'Prefer':'return=minimal'})})
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); delete syncCache[id]; })
-    );
+async function enviarLoteFinanceiro(changes){
+  var response=await sbFetch('rpc/novatrans_sync',{
+    method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({changes:changes})
   });
-
-  itens.forEach(function(r){
-    if(!r.id) return; // registros novos são tratados abaixo, em lote
-    var payload = mapParaSupabase(r);
-    var fingerprint = JSON.stringify(payload);
-    if(syncCache[r.id] === fingerprint) return; // nada mudou nesse registro, não reenvia
-    reqs.push(
-      sbFetch(nomeTabela+'?id=eq.'+r.id, {method:'PATCH', headers:Object.assign({},sbHeaders(),{'Prefer':'return=representation'}), body:JSON.stringify(payload)})
-      .then(function(resp){ if(!resp.ok) throw new Error('HTTP '+resp.status); return resp.json(); }).then(function(rows){if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==r.id)throw new Error('Alteração não confirmada');syncCache[r.id]=fingerprint;})
-    );
-  });
-
-  var novos = itens.filter(function(r){ return !r.id; });
-  if(novos.length){
-    var lotes = [];
-    for(var i=0; i<novos.length; i+=100) lotes.push(novos.slice(i,i+100));
-    var pInsercao = lotes.reduce(function(p, lote){
-      return p.then(function(){
-        return sbFetch(nomeTabela, {
-          method:'POST',
-          headers:Object.assign({}, sbHeaders(), {'Prefer':'return=representation'}),
-          body:JSON.stringify(lote.map(mapParaSupabase))
-        })
-        .then(function(resp){ if(!resp.ok) throw new Error('HTTP '+resp.status); return resp.json(); })
-        .then(function(salvos){
-          lote.forEach(function(item, idx){
-            if(!Array.isArray(salvos)||salvos.length!==lote.length||salvos.some(function(s){return !s.id;}))throw new Error('Resposta de inserção incompleta');
-            if(salvos[idx]){
-              item.id = salvos[idx].id;
-              syncCache[item.id] = JSON.stringify(mapParaSupabase(item));
-            }
-          });
-        });
-      });
-    }, Promise.resolve());
-    reqs.push(pInsercao);
+  if(!response.ok){
+    var erro=await response.json().catch(function(){return {};});
+    if(erro.code==='40001')throw new Error('Conflito de edição. Recarregue para consultar a versão atual.');
+    throw new Error('Gravação não confirmada. Recarregue antes de tentar novamente.');
   }
+  var rows=await response.json();
+  if(!Array.isArray(rows)||rows.length!==changes.length||rows.some(function(r,i){
+    return !r||!r.id||(changes[i].id&&r.id!==changes[i].id);
+  }))throw new Error('Resposta incompleta. Recarregue para conferir os dados.');
+  return rows;
+}
 
-  return Promise.allSettled(reqs).then(function(resultados){
-    if(resultados.some(function(r){return r.status==='rejected';}))throw new Error('Uma ou mais gravações falharam');
-    idsCarregados.length = 0;
-    itens.forEach(function(r){ if(r.id) idsCarregados.push(r.id); });
-  });
+function hashFinanceiro(){
+  return JSON.stringify(CONS.map(mapConsParaSupabase))+'|'+JSON.stringify(PAG_OJI.map(mapPagParaSupabase));
+}
+
+function haAlteracoesFinanceiras(){
+  return _syncEmCurso || (_lastSyncHash!==null && _lastSyncHash!==hashFinanceiro()) ||
+    _exclusoes.consolidado.size>0 || _exclusoes.pagamentos_oji.size>0;
 }
 
 function sincronizarSupabase(){
   if(!podeGravar()) return;
   if(_syncEmCurso){_syncPendente=true;return;}
-  if(_consIdsCarregados.some(function(id){return !CONS.some(function(r){return r.id===id;});}) || _pagIdsCarregados.some(function(id){return !PAG_OJI.some(function(r){return r.id===id;});})){setBadge('Exclusão implícita bloqueada',false);return;}
-  // Evitar sync desnecessário se dados não mudaram — usa o mesmo payload que
-  // seria enviado ao Supabase, então qualquer edição de campo (placa, status,
-  // data de pagamento, etc.) muda o hash, não só contagem/soma de valores.
-  var currentHash = JSON.stringify(CONS.map(mapConsParaSupabase)) + '|' + JSON.stringify(PAG_OJI.map(mapPagParaSupabase));
-  if(currentHash === _lastSyncHash){
+  var currentHash = hashFinanceiro();
+  if(currentHash === _lastSyncHash && !_exclusoes.consolidado.size && !_exclusoes.pagamentos_oji.size){
     setBadge('✓ Sem alterações para sincronizar', true);
     return;
   }
@@ -244,24 +187,38 @@ function sincronizarSupabase(){
 
   _syncEmCurso = true;
   var lote=[];
-  function preparar(tabela,itens,cache,map){
+  function preparar(tabela,itens,ids,cache,map){
+    var atuais=new Set(itens.map(function(item){return item.id;}));
+    ids.forEach(function(id){
+      if(atuais.has(id))return;
+      if(!_exclusoes[tabela].has(id) || !cache[id])throw new Error('Exclusão implícita bloqueada');
+      lote.push({cache:cache,change:{table:tabela,id:id,before:JSON.parse(cache[id]),operation:'delete'}});
+    });
     itens.forEach(function(item){
       var data=map(item), fingerprint=JSON.stringify(data);
       if(item.id && cache[item.id]===fingerprint)return;
       if(item.id && !cache[item.id])throw new Error('Registro sem versão confirmada');
-      lote.push({item:item,cache:cache,fingerprint:fingerprint,change:{table:tabela,id:item.id||null,before:item.id?JSON.parse(cache[item.id]):null,data:data}});
+      lote.push({item:item,cache:cache,change:{table:tabela,id:item.id||null,before:item.id?JSON.parse(cache[item.id]):null,data:data}});
     });
   }
   return Promise.resolve().then(function(){
-    preparar('consolidado',CONS,_consSyncCache,mapConsParaSupabase);
-    preparar('pagamentos_oji',PAG_OJI,_pagSyncCache,mapPagParaSupabase);
+    preparar('consolidado',CONS,_consIdsCarregados,_consSyncCache,mapConsParaSupabase);
+    preparar('pagamentos_oji',PAG_OJI,_pagIdsCarregados,_pagSyncCache,mapPagParaSupabase);
     if(!lote.length)return [];
-    return sbFetch('rpc/novatrans_sync',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({changes:lote.map(function(x){return x.change;})})}).then(function(r){if(!r.ok)throw new Error('Lote rejeitado: '+r.status);return r.json();});
+    return enviarLoteFinanceiro(lote.map(function(x){return x.change;}));
   }).then(function(rows){
-    if(!Array.isArray(rows)||rows.length!==lote.length||rows.some(function(r,i){return !r.id||(lote[i].change.id&&r.id!==lote[i].change.id);}))throw new Error('Resposta incompleta');
-    lote.forEach(function(x,i){x.item.id=rows[i].id;x.cache[rows[i].id]=x.fingerprint;});
-    _consIdsCarregados=CONS.filter(function(r){return r.id;}).map(function(r){return r.id;});
-    _pagIdsCarregados=PAG_OJI.filter(function(r){return r.id;}).map(function(r){return r.id;});
+    lote.forEach(function(x,i){
+      var id=rows[i].id;
+      if(!x.item){
+        delete x.cache[id];
+        _exclusoes[x.change.table].delete(id);
+        return;
+      }
+      x.item.id=id;
+      x.cache[id]=JSON.stringify(x.change.table==='consolidado'?mapConsParaSupabase(rows[i]):mapPagParaSupabase(rows[i]));
+    });
+    _consIdsCarregados=Object.keys(_consSyncCache);
+    _pagIdsCarregados=Object.keys(_pagSyncCache);
     var hora2 = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     setBadge('\u2713 Sincronizado \u00e0s ' + hora2 + ' \u2014 ' + CONS.length + ' docs', true);
     _lastSyncHash = currentHash;
@@ -275,7 +232,7 @@ function sincronizarSupabase(){
   .catch(function(e){
     console.error('Erro sync Supabase:', e);
     _dadosConfirmados=false;
-    setBadge('Erro na nuvem: gravação bloqueada até recarregar',false);
+    setBadge(e.message,false);
   }).finally(function(){_syncEmCurso=false;var repetir=_syncPendente;_syncPendente=false;if(repetir&&podeGravar())autoSave();});
 }
 
@@ -300,8 +257,6 @@ function carregarDados(){
         if(!Array.isArray(cons_data) || !Array.isArray(pag_data)){
           throw new Error('Dados inválidos do Supabase');
         }
-
-        if(!cons_data.length || !pag_data.length) throw new Error('Base de testes inesperadamente vazia');
 
         // ── PROTEÇÃO CONTRA PERDA SILENCIOSA DE DADOS ──
         // Se a nuvem trouxer MENOS documentos/lançamentos que o último cache
@@ -339,7 +294,7 @@ function carregarDados(){
           var venc = r.venc;
           CONS.push(recalcStatus({
             id:r.id, doc:r.doc, tipo:r.tipo, em:r.em, venc:venc,
-            pgto:r.pgto, val:r.val===null?null:Number(r.val), vei:r.vei||'',
+            pgto:r.pgto, val:r.val===null?null:Number(r.val), vei:r.vei,
             cancelado:!!r.cancelado
           }));
         });
@@ -388,7 +343,7 @@ function carregarDados(){
         setBadge('\u2713 '+CONS.length+' docs carregados da nuvem \u00e0s '+ts, true);
         clearTimeout(_autoSaveTimer);
         _dadosConfirmados=true;
-        _lastSyncHash=JSON.stringify(CONS.map(mapConsParaSupabase))+'|'+JSON.stringify(PAG_OJI.map(mapPagParaSupabase));
+        _lastSyncHash=hashFinanceiro();
         return true;
       });
     });

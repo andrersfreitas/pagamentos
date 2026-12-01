@@ -1,5 +1,6 @@
 // ── TABS ──
 function showTab(name){
+  if(name==='upload' && !podeGravar())return;
   var names=['home','dashboard','consolidado','oji','pdf','upload','frete','piso'];
   document.querySelectorAll('.tab').forEach(function(t,i){ t.classList.toggle('active',names[i]===name); });
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });

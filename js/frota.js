@@ -41,18 +41,19 @@ function renderFrotas(){
     tbody.innerHTML = '<tr><td colspan="4" style="padding:16px 0;color:#78716c;font-size:13px">Nenhum ve&#xED;culo cadastrado ainda.</td></tr>';
     return;
   }
-  tbody.innerHTML = FROTAS.map(function(f){
+  tbody.innerHTML = FROTAS.map(function(f,idx){
     var s=cores[f.tipo]?cores[f.tipo].split(';background:'):['#78716c','#f5f5f4'];
     return '<tr>'
       +'<td style="padding:10px 12px 10px 0;border-bottom:1px solid #f5f5f4;font-weight:600;white-space:nowrap">'+esc(f.placa)+'</td>'
-      +'<td style="padding:10px 12px 10px 0;border-bottom:1px solid #f5f5f4"><span style="padding:2px 10px;border-radius:100px;font-size:12px;font-weight:500;color:'+(s[0]||'#444')+';background:'+(s[1]||'#eee')+'">'+(nomes[f.tipo]||f.tipo)+'</span></td>'
+      +'<td style="padding:10px 12px 10px 0;border-bottom:1px solid #f5f5f4"><span style="padding:2px 10px;border-radius:100px;font-size:12px;font-weight:500;color:'+(s[0]||'#444')+';background:'+(s[1]||'#eee')+'">'+(nomes[f.tipo]||esc(f.tipo))+'</span></td>'
       +'<td style="padding:10px 12px 10px 0;border-bottom:1px solid #f5f5f4;color:#78716c">'+esc(f.descricao||'')+'</td>'
-      +'<td style="padding:10px 0;border-bottom:1px solid #f5f5f4"><button onclick="removerFrota(\''+esc(f.placa)+'\')" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid #fca5a5;background:#fee2e2;color:#991b1b;font-size:11px;cursor:pointer">Remover</button></td>'
+      +'<td style="padding:10px 0;border-bottom:1px solid #f5f5f4"><button class="nt-admin-only" onclick="removerFrota(FROTAS['+idx+'].placa)" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid #fca5a5;background:#fee2e2;color:#991b1b;font-size:11px;cursor:pointer">Remover</button></td>'
       +'</tr>';
   }).join('');
 }
 
 function adicionarFrota(){
+  if(!podeGravar())return;
   var placa = (document.getElementById('frota-placa').value||'').trim().toUpperCase();
   var tipo  = document.getElementById('frota-tipo').value;
   var desc  = (document.getElementById('frota-desc').value||'').trim();
@@ -64,24 +65,15 @@ function adicionarFrota(){
   }
   msg.textContent='Salvando...'; msg.style.color='#78716c';
   var nova = {placa:placa, tipo:tipo, descricao:desc};
-  if(!_sbOnline){
-    FROTAS.push(nova);
-    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
-    renderFrotas();
-    document.getElementById('frota-placa').value='';
-    document.getElementById('frota-tipo').value='';
-    document.getElementById('frota-desc').value='';
-    msg.textContent='✓ '+placa+' adicionado (offline — sincronizará ao conectar).'; msg.style.color='#16a34a';
-    return;
-  }
   sbFetch('frotas', {
     method:'POST',
-    headers: Object.assign({}, sbHeaders(), {'Prefer':'resolution=merge-duplicates,return=representation'}),
+    headers: Object.assign({}, sbHeaders(), {'Prefer':'return=representation'}),
     body: JSON.stringify(nova)
   })
   .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-  .then(function(){
-    FROTAS.push(nova);
+  .then(function(rows){
+    if(!Array.isArray(rows)||rows.length!==1||rows[0].placa!==placa)throw new Error('Inclusão não confirmada');
+    FROTAS.push(rows[0]);
     try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
     document.getElementById('frota-placa').value='';
@@ -94,16 +86,12 @@ function adicionarFrota(){
 }
 
 function removerFrota(placa){
+  if(!podeGravar())return;
   if(!confirm('Remover a placa '+placa+'?')) return;
-  if(!_sbOnline){
-    FROTAS = FROTAS.filter(function(f){ return f.placa!==placa; });
-    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
-    renderFrotas();
-    return;
-  }
-  sbFetch('frotas?placa=eq.'+encodeURIComponent(placa), {method:'DELETE', headers:sbHeaders()})
-  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); })
-  .then(function(){
+  sbFetch('frotas?placa=eq.'+encodeURIComponent(placa), {method:'DELETE', headers:{Prefer:'return=representation'}})
+  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  .then(function(rows){
+    if(!Array.isArray(rows)||rows.length!==1||rows[0].placa!==placa)throw new Error('Exclusão não confirmada');
     FROTAS = FROTAS.filter(function(f){ return f.placa!==placa; });
     try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
@@ -132,34 +120,14 @@ function carregarCoefPiso(){
   })
   .then(function(rows){
     var daNuvem = {};
-    rows.forEach(function(r){ daNuvem[r.veiculo] = {cc:parseFloat(r.cc), ccd:parseFloat(r.ccd)}; });
+    rows.forEach(function(r){ daNuvem[r.veiculo] = {cc:r.cc==null?null:Number(r.cc), ccd:r.ccd==null?null:Number(r.ccd)}; });
 
-    var cacheLocal = {};
-    try{ cacheLocal = JSON.parse(_cacheOperacional.getItem('novatrans_v2_antt_coef_cache')) || {}; }catch(e){}
-
-    // Se algum veículo ainda não está na nuvem (ex: foi salvo antes de a
-    // sincronização com o Supabase existir), usa o valor do cache local
-    // deste navegador em vez de sobrescrever com vazio, e migra esse valor
-    // para a nuvem automaticamente — assim nada que já estava salvo se perde.
-    var novo = {truck:{cc:null,ccd:null}, carreta:{cc:null,ccd:null}, pickup:{cc:null,ccd:null}};
-    var faltamNaNuvem = [];
-    ['truck','carreta','pickup'].forEach(function(v){
-      if(daNuvem[v]){
-        novo[v] = daNuvem[v];
-      } else if(cacheLocal[v] && cacheLocal[v].cc!=null && cacheLocal[v].ccd!=null){
-        novo[v] = cacheLocal[v];
-        faltamNaNuvem.push(v);
-      }
+    var novo={truck:{cc:null,ccd:null},carreta:{cc:null,ccd:null},pickup:{cc:null,ccd:null}};
+    Object.keys(novo).forEach(function(v){
+      if(daNuvem[v])novo[v]=daNuvem[v];
     });
-
-    PISO_COEF = novo;
-    try{ _cacheOperacional.setItem('novatrans_v2_antt_coef_cache', JSON.stringify(PISO_COEF)); }catch(e){}
-
-    if(faltamNaNuvem.length){
-      upsertCoefPisoSupabase(novo).catch(function(e){
-        console.warn('Erro ao migrar coeficientes ANTT do cache local para o Supabase:', e);
-      });
-    }
+    PISO_COEF=novo;
+    _cacheOperacional.setItem('novatrans_v2_antt_coef_cache',JSON.stringify(PISO_COEF));
   })
   .catch(function(e){
     console.warn('Erro ao carregar antt_coeficientes, usando cache:', e);
@@ -175,14 +143,19 @@ function upsertCoefPisoSupabase(coef){
   var payload = ['truck','carreta','pickup'].map(function(v){
     return {veiculo:v, cc:coef[v].cc, ccd:coef[v].ccd};
   });
-  return sbFetch('antt_coeficientes', {
+  return sbFetch('antt_coeficientes?on_conflict=veiculo', {
     method:'POST',
-    headers: Object.assign({}, sbHeaders(), {'Prefer':'resolution=merge-duplicates,return=representation'}),
-    body: JSON.stringify(payload)
+    headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+    body:JSON.stringify(payload)
   })
   .then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
+    if(!r.ok)throw new Error('HTTP '+r.status);
     return r.json();
+  }).then(function(rows){
+    if(!Array.isArray(rows)||rows.length!==payload.length||payload.some(function(item){
+      return !rows.some(function(row){return row.veiculo===item.veiculo;});
+    }))throw new Error('Gravação dos coeficientes não confirmada');
+    return rows;
   });
 }
 
@@ -200,13 +173,14 @@ function fmtMoedaPiso(n, casas){
 }
 
 function salvarCoefPiso(){
+  if(!podeGravar())return;
   var msg = document.getElementById('msg-piso-coef');
   var novo = {};
   var ok = true;
   ['truck','carreta','pickup'].forEach(function(v){
     var cc  = parseValFrete(document.getElementById('piso-cc-'+v).value);
     var ccd = parseValFrete(document.getElementById('piso-ccd-'+v).value);
-    if(cc===null || ccd===null) ok=false;
+    if(cc===null || ccd===null || cc<0 || ccd<0) ok=false;
     novo[v] = {cc:cc, ccd:ccd};
   });
   if(!ok){

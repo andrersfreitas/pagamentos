@@ -326,12 +326,13 @@ function exportarExcel(){
 // ── BACKUP JSON + RESTAURAÇÃO ────────────────────────────
 function _buildBackupPayload(){
   CONS.forEach(recalcStatus);
-  return { versao:2, ts:new Date().toISOString(), gerado:new Date().toLocaleString('pt-BR'),
+  return { versao:2, ambiente:SB_URL, ts:new Date().toISOString(), gerado:new Date().toLocaleString('pt-BR'),
     totais:{cons:CONS.length,pag:PAG_OJI.length,frete:FRETE.length},
     CONS:CONS, PAG_OJI:PAG_OJI, VEICS:VEICS, MC:MC, MO:MO, FRETE:FRETE, COLETAS:COLETAS };
 }
 
 function fazerBackup(){
+  if(!podeGravar())return;
   var promFrete=(typeof carregarFrete==='function')?carregarFrete():Promise.resolve();
   var promColetas=(typeof carregarColetas==='function')?carregarColetas():Promise.resolve();
   Promise.all([promFrete,promColetas]).then(function(){
@@ -356,6 +357,7 @@ function fazerBackup(){
 }
 
 function confirmarBackup(){
+  if(!podeGravar())return;
   document.getElementById('modal-backup').style.display='none';
   var btn=document.getElementById('btn-backup');
   btn.textContent='\u231B Gerando...'; btn.disabled=true;
@@ -377,6 +379,7 @@ function confirmarBackup(){
 var _driveToken=null;
 
 function backupDrive(){
+  if(!podeGravar())return;
   var btn=document.getElementById('btn-drive');
   var clientId=localStorage.getItem('goog_client_id')||'';
   if(!clientId){
@@ -415,37 +418,18 @@ function _executarBackupDrive(btn){
     try{
       var payload=JSON.stringify(_buildBackupPayload(),null,2);
       btn.textContent='\u231B Enviando...';
-      fetch("https://www.googleapis.com/drive/v3/files?q=name%3D'backup_pagamentos_atual.json'+and+trashed%3Dfalse&fields=files(id)",
-        {headers:{Authorization:'Bearer '+_driveToken}})
-      .then(function(r){return r.json();})
-      .then(function(lista){
-        var atualId=lista.files&&lista.files[0]?lista.files[0].id:null;
-        var p=Promise.resolve();
-        if(atualId){
-          p=fetch("https://www.googleapis.com/drive/v3/files?q=name%3D'backup_pagamentos_anterior.json'+and+trashed%3Dfalse&fields=files(id)",
-            {headers:{Authorization:'Bearer '+_driveToken}})
-          .then(function(r){return r.json();})
-          .then(function(ant){
-            var antId=ant.files&&ant.files[0]?ant.files[0].id:null;
-            if(antId)return fetch('https://www.googleapis.com/drive/v3/files/'+antId,{method:'DELETE',headers:{Authorization:'Bearer '+_driveToken}});
-          })
-          .then(function(){
-            return fetch('https://www.googleapis.com/drive/v3/files/'+atualId,
-              {method:'PATCH',headers:{Authorization:'Bearer '+_driveToken,'Content-Type':'application/json'},
-               body:JSON.stringify({name:'backup_pagamentos_anterior.json'})});
-          });
-        }
-        return p.then(function(){
-          var boundary='bk'+Date.now();
-          var meta=JSON.stringify({name:'backup_pagamentos_atual.json',mimeType:'application/json'});
-          var body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta
-                  +'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+payload
-                  +'\r\n--'+boundary+'--';
-          return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
-            {method:'POST',headers:{Authorization:'Bearer '+_driveToken,'Content-Type':'multipart/related; boundary='+boundary},body:body});
-        });
+      var boundary='novatrans-'+crypto.randomUUID();
+      var meta=JSON.stringify({name:'novatrans_v2_testes_'+new Date().toISOString()+'.json',mimeType:'application/json'});
+      var body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta
+              +'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+payload
+              +'\r\n--'+boundary+'--';
+      fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+        method:'POST',
+        headers:{Authorization:'Bearer '+_driveToken,'Content-Type':'multipart/related; boundary='+boundary},
+        body:body
+      }).then(function(response){
+        if(!response.ok)throw new Error('O Google Drive recusou o arquivo.');
       })
-      .then(function(r){return r.json();})
       .then(function(){
         btn.textContent='\u2713 Drive salvo!'; btn.style.background='#16a34a';
         setTimeout(function(){btn.textContent='Drive';btn.style.background='#1a73e8';btn.disabled=false;},3000);
@@ -455,103 +439,71 @@ function _executarBackupDrive(btn){
   });
 }
 
-function restaurarBackup(input){
-  var file = input.files[0]; if(!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e){
-    try{
-      var payload = JSON.parse(e.target.result);
-      if(!payload.CONS || !payload.PAG_OJI){
-        alert('Arquivo inv\u00e1lido: n\u00e3o \u00e9 um backup gerado por este sistema.');
-        input.value=''; return;
-      }
-      var temFrete = Array.isArray(payload.FRETE);
-      var msg = 'Restaurar backup de ' + (payload.gerado||'data desconhecida') + '?\n\n'
-        + '\u2022 ' + payload.CONS.length + ' documentos (CTe + NFS-e)\n'
-        + '\u2022 ' + payload.PAG_OJI.length + ' lan\u00e7amentos de pagamento\n'
-        + (temFrete ? '\u2022 ' + payload.FRETE.length + ' rotas de frete\n' : '\u2022 (backup antigo, sem dados de frete)\n')
-        + '\nOs dados atuais ser\u00e3o substitu\u00eddos.';
-      if(!confirm(msg)){ input.value=''; return; }
-
-      // Restaurar dados do sistema de pagamentos
-      CONS.length=0; payload.CONS.forEach(function(r){CONS.push(r);});
-      PAG_OJI.length=0; payload.PAG_OJI.forEach(function(r){PAG_OJI.push(r);});
-      if(payload.VEICS){VEICS.length=0; payload.VEICS.forEach(function(v){VEICS.push(v);});}
-      if(payload.MC){MC.length=0; payload.MC.forEach(function(m){MC.push(m);});}
-      if(payload.MO){MO.length=0; payload.MO.forEach(function(m){MO.push(m);});}
-
-      // Recalcular status com hoje
-      CONS.forEach(recalcStatus);
-
-      // Salvar no localStorage imediatamente
-      autoSave();
-
-      // Reconstruir filtro de veículos com novos dados
-      VEICS.length=0;
-      var veicSet={};
-      CONS.forEach(function(r){ if(r.vei && !veicSet[r.vei]){ veicSet[r.vei]=1; VEICS.push(r.vei); }});
-      VEICS.sort();
-      if(typeof rebuildVeicFilter==='function') rebuildVeicFilter();
-
-      // Reconstruir filtro de mês (Consolidado) com os dados restaurados
-      MC.length=0;
-      var mesSet={};
-      CONS.forEach(function(r){ if(r.em){ var m=r.em.slice(0,7); if(!mesSet[m]){mesSet[m]=1; MC.push(m);} } });
-      MC.sort();
-      if(typeof rebuildConsMesFilter==='function') rebuildConsMesFilter();
-
-      if(typeof rebuildOjiMesFilter==='function') rebuildOjiMesFilter();
-      if(typeof rebuildOjiAnoFilter==='function') rebuildOjiAnoFilter();
-      if(typeof afOji==='function') afOji();
-
-      // Restaurar Tabela de Frete e Coletas Adicionais (se o backup tiver)
-      if(temFrete){
-        FRETE.length=0; payload.FRETE.forEach(function(r){FRETE.push(r);});
-        try{ localStorage.setItem('tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
-        if(typeof filtrarFrete==='function') filtrarFrete();
-        if(typeof renderCardsFrete==='function') renderCardsFrete();
-        // Re-sincronizar cada rota individualmente no Supabase (upsert seguro, sem apagar em massa)
-        if(_sbOnline){
-          FRETE.forEach(function(r){
-            var corpo = {origem:r.origem, destino:r.destino, km:r.km, pickup:r.pickup, truck:r.truck, carreta:r.carreta};
-            if(r.id){
-              sbFetch('tabela_frete?id=eq.'+r.id, {method:'PATCH', headers:Object.assign({},sbHeaders(),{'Prefer':'return=minimal'}), body:JSON.stringify(corpo)})
-              .catch(function(e){ console.warn('Falha ao re-sincronizar rota', r.id, e); });
-            }
-          });
-        }
-      }
-      if(payload.COLETAS){
-        COLETAS.fora = payload.COLETAS.fora || COLETAS.fora;
-        COLETAS.piracicaba = payload.COLETAS.piracicaba || COLETAS.piracicaba;
-        try{ localStorage.setItem('coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
-        if(typeof renderColetasPainel==='function') renderColetasPainel();
-        if(_sbOnline){
-          ['fora','piracicaba'].forEach(function(grupo){
-            var d = COLETAS[grupo]; if(!d) return;
-            sbFetch('coletas_adicionais?grupo=eq.'+grupo, {method:'PATCH', headers:Object.assign({},sbHeaders(),{'Prefer':'return=minimal'}), body:JSON.stringify({pickup:d.pickup,truck:d.truck,carreta:d.carreta})})
-            .catch(function(e){ console.warn('Falha ao re-sincronizar coleta', grupo, e); });
-          });
-        }
-      }
-
-      // Atualizar interface
-      af();
-      renderDashboard();
-
-      var badge = document.getElementById('autosave-badge');
-      badge.textContent = '\u2713 Backup restaurado: ' + payload.CONS.length + ' docs \u00b7 ' + payload.PAG_OJI.length + ' pagamentos' + (temFrete ? ' \u00b7 ' + payload.FRETE.length + ' rotas' : '');
-      badge.style.background = '#dbeafe';
-      badge.style.color = '#1d4ed8';
-      badge.style.borderColor = '#93c5fd';
-      badge.style.display = '';
-      input.value='';
-    } catch(err){
-      alert('Erro ao ler o arquivo de backup:\n' + err.message);
-      input.value='';
+function prepararRestauracao(originais, atuais, tabela, mapa){
+  var indices=new Map(atuais.map(function(row){return [row.id,row];}));
+  var ids=new Set();
+  var naoVinculados=new Map();
+  originais.forEach(function(row){
+    if(!row || !Number.isInteger(row.doc) || row.doc<=0 || !row.id ||
+       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(row.id) || ids.has(row.id)){
+      throw new Error('O arquivo contém registros inválidos ou repetidos.');
     }
-  };
-  reader.readAsText(file, 'utf-8');
+    var valor=tabela==='consolidado'?row.val:row.valor;
+    if(valor!==null && (typeof valor!=='number' || !Number.isFinite(valor))){
+      throw new Error('O arquivo contém valores financeiros inválidos.');
+    }
+    ids.add(row.id);
+  });
+  atuais.forEach(function(row){
+    if(ids.has(row.id))return;
+    var chave=JSON.stringify(mapa(row));
+    naoVinculados.set(chave,(naoVinculados.get(chave)||0)+1);
+  });
+  var changes=[];
+  originais.forEach(function(row){
+    var atual=indices.get(row.id);
+    var data=mapa(row);
+    var chave=JSON.stringify(data);
+    if(atual){
+      var anterior=mapa(atual);
+      if(JSON.stringify(anterior)!==chave)changes.push({table:tabela,id:row.id,before:anterior,data:data});
+      return;
+    }
+    var repetidos=naoVinculados.get(chave)||0;
+    if(repetidos){naoVinculados.set(chave,repetidos-1);return;}
+    changes.push({table:tabela,id:null,before:null,data:data});
+  });
+  return changes;
+}
+
+async function restaurarBackup(input){
+  var file=input.files[0];
+  input.value='';
+  if(!file || !podeGravar())return;
+  if(haAlteracoesFinanceiras()){alert('Aguarde a sincronização antes de restaurar.');return;}
+  var changes;
+  try{
+    var backup=JSON.parse(await file.text());
+    if(backup.versao!==2 || backup.ambiente!==SB_URL ||
+       !Array.isArray(backup.CONS) || !Array.isArray(backup.PAG_OJI)){
+      throw new Error('Escolha um backup financeiro gerado nesta versão e neste ambiente.');
+    }
+    changes=prepararRestauracao(backup.CONS,CONS,'consolidado',mapConsParaSupabase)
+      .concat(prepararRestauracao(backup.PAG_OJI,PAG_OJI,'pagamentos_oji',mapPagParaSupabase));
+  }catch(erro){alert(erro.message);return;}
+  if(!podeGravar()||haAlteracoesFinanceiras())return;
+  if(!changes.length){alert('Os documentos e pagamentos do backup já constam no sistema.');return;}
+  if(!confirm('Aplicar '+changes.length+' inclusões ou atualizações de documentos e pagamentos? Os demais registros serão preservados.'))return;
+  _syncEmCurso=true;
+  try{
+    setBadge('Restaurando financeiro...',false);
+    await enviarLoteFinanceiro(changes);
+    await _iniciarApp();
+    setBadge('Financeiro restaurado: '+changes.length+' registros confirmados.',true);
+  }catch(erro){
+    _dadosConfirmados=false;
+    setBadge(erro.message,false);
+  }finally{_syncEmCurso=false;}
 }
 
 // Atalho Ctrl+S → backup

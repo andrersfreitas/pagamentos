@@ -17,17 +17,27 @@ async function fazerLogin(){
  var perfil=session.user && session.user.app_metadata && session.user.app_metadata.novatrans_role;
  if(!session.access_token||!['adm','consulta'].includes(perfil))throw Error('Perfil não autorizado');
  _sbAccessToken=session.access_token; aplicarPerfil(perfil);
- clearTimeout(_sessaoTimer); _sessaoTimer=setTimeout(function(){sairSessao();},Math.max(1000,(Number(session.expires_in)||3600)*1000-5000));
+ clearTimeout(_sessaoTimer); _sessaoTimer=setTimeout(function(){sairSessao(false);},Math.max(1000,(Number(session.expires_in)||3600)*1000-5000));
  inp.value=''; err.style.display='none';
  await _iniciarApp();
  if(!_dadosConfirmados)throw Error('Não foi possível confirmar os dados da nuvem');
  document.getElementById('login-bg').style.display='none';
+ bloquearInterface(false);
  }catch(e){_sbAccessToken=null;_dadosConfirmados=false;_sbOnline=false;_perfilAtual='';inp.value='';err.textContent='Acesso indisponível. Confira suas credenciais e conexão.';err.style.display='block';}finally{_loginEmCurso=false;}
 }
-async function sairSessao(){
+function bloquearInterface(bloqueada){
+ var app=document.getElementById('nt-app');
+ app.inert=bloqueada;
+ app.setAttribute('aria-hidden',String(bloqueada));
+}
+async function sairSessao(manual){
+ if(manual && haAlteracoesFinanceiras() && !confirm('Há alterações financeiras ainda não confirmadas. Sair mesmo assim?'))return;
+ bloquearInterface(true);
  var token=_sbAccessToken;
  _sbAccessToken=null; _dadosConfirmados=false; _sbOnline=false; _perfilAtual='';
  clearTimeout(_sessaoTimer);
+ clearTimeout(_autoSaveTimer);
+ document.querySelectorAll('dialog[open]').forEach(function(dialog){dialog.close();});
  document.getElementById('login-bg').style.display='flex';
  try{
  if(token && SB_URL==='https://ctbrbdoryxgvqeyxzjdn.supabase.co'){
@@ -41,7 +51,8 @@ async function solicitarRecuperacao(){
  if(!email){err.textContent='Informe seu e-mail.';err.style.display='block';return;}
  if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
  try{
- var resp=await fetch(SB_URL+'/auth/v1/recover',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email})});
+ var retorno=location.origin+location.pathname;
+ var resp=await fetch(SB_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(retorno),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email})});
  if(!resp.ok)throw Error('Falha');
  err.textContent='Se o endereço estiver cadastrado, você receberá instruções por e-mail.';
  }catch(e){err.textContent='Não foi possível solicitar a recuperação. Tente novamente.';}
@@ -67,6 +78,12 @@ function aplicarPerfil(perfil){
 
 
 var _recoveryToken=null;
+window.addEventListener('beforeunload',function(event){
+  if(_perfilAtual==='adm' && haAlteracoesFinanceiras()){
+    event.preventDefault();
+    event.returnValue='';
+  }
+});
 async function prepararRedefinicao(){
  var p=new URLSearchParams(location.hash.slice(1)), token=p.get('access_token'), tipo=p.get('type');
  if(!token || !['recovery','invite'].includes(tipo))return;
@@ -80,7 +97,7 @@ async function prepararRedefinicao(){
  if(!user.app_metadata||!['adm','consulta'].includes(user.app_metadata.novatrans_role))throw Error('Perfil inválido');
  _recoveryToken=token;
  var box=document.createElement('form');
- box.id='redefinir-senha';box.style.cssText='background:var(--nt-surface,#fff);color:#242424;padding:16px;border-radius:10px;max-width:340px';
+ box.id='redefinir-senha';box.className='login-box';
  box.innerHTML='<h3>Definir nova senha</h3><label>Nova senha<input id="nova-senha" type="password" autocomplete="new-password" minlength="12" required class="login-input"></label><label>Confirmar senha<input id="confirmar-senha" type="password" autocomplete="new-password" minlength="12" required class="login-input"></label><p id="recovery-msg" role="status"></p><button class="login-btn" type="submit">Salvar senha</button>';
  var overlay=document.getElementById('login-bg');Array.from(overlay.children).forEach(function(el){el.hidden=true;});overlay.appendChild(box);
  box.addEventListener('submit',async function(e){
@@ -705,6 +722,7 @@ function cancelarEdicaoColeta(grupo){
 }
 
 function salvarColeta(grupo){
+  if(!podeGravar()||!['fora','piracicaba'].includes(grupo))return;
   var pickup  = document.getElementById('coleta-edit-'+grupo+'-pickup').value.trim();
   var truck   = document.getElementById('coleta-edit-'+grupo+'-truck').value.trim();
   var carreta = document.getElementById('coleta-edit-'+grupo+'-carreta').value.trim();
@@ -721,7 +739,8 @@ function salvarColeta(grupo){
     return r.json();
   })
   .then(function(resultado){
-    var salvo = Array.isArray(resultado) ? resultado[0] : resultado;
+    if(!Array.isArray(resultado)||resultado.length!==1||resultado[0].grupo!==grupo)throw new Error('Gravação da coleta não confirmada');
+    var salvo=resultado[0];
     COLETAS[grupo] = {pickup:salvo.pickup, truck:salvo.truck, carreta:salvo.carreta};
     try{ _cacheOperacional.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
     renderColetasPainel();
