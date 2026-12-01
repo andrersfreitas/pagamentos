@@ -141,8 +141,12 @@ def verify(browser, url, role, width):
     page.goto(url+"#access_token=fixture&type=recovery")
     expect(page.get_by_role("heading", name="Definir nova senha")).to_be_visible()
     assert "access_token" not in page.url
-    page.locator("#nova-senha").fill("Uma-senha-de-teste-123")
-    page.locator("#confirmar-senha").fill("Uma-senha-de-teste-123")
+    page.locator("#nova-senha").fill("abcde")
+    page.locator("#confirmar-senha").fill("abcde")
+    assert not page.locator("#nova-senha").evaluate("(input) => input.checkValidity()")
+    page.locator("#nova-senha").fill("abc123")
+    page.locator("#confirmar-senha").fill("abc123")
+    assert page.locator("#nova-senha").evaluate("(input) => input.checkValidity()")
     page.get_by_role("button", name="Salvar senha").click()
     expect(page.locator("#login-err")).to_contain_text("Senha definida")
     assert not errors, errors
