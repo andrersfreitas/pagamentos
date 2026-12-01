@@ -1,48 +1,10 @@
 // ── LOGIN ──────────────────────────────────────────────────
-var SENHA_ADM  = 'af690ee094002a0381f590a8bb47cd124f49f33c94f788c318dfe0b5de8e3a22';
-var SENHA_CONS = '8f59a2c272172215c2fd8ed2d25fe776810f18dae2ddfe65a2502999f255b3d2';
-var SENHA_HASH = SENHA_ADM; // compatibilidade
-var _perfilAtual = ''; // 'adm' ou 'consulta'
-
-function hashStr(str){
-  // SHA-256 via SubtleCrypto (async)
-  var buf = new TextEncoder().encode(str);
-  return crypto.subtle.digest('SHA-256', buf).then(function(hash){
-    return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-  });
-}
-
+var _perfilAtual = '';
 function fazerLogin(){
-  var inp = document.getElementById('login-input');
-  var senha = inp.value;
-  if(!senha){ inp.focus(); return; }
-  hashStr(senha).then(function(hash){
-    if(hash === SENHA_ADM){
-      _perfilAtual = 'adm';
-      sessionStorage.setItem('auth', hash);
-      sessionStorage.setItem('perfil', 'adm');
-      aplicarPerfil('adm');
-      document.getElementById('login-bg').style.display = 'none';
-      inp.value = '';
-      _iniciarApp();
-    } else if(hash === SENHA_CONS){
-      _perfilAtual = 'consulta';
-      sessionStorage.setItem('auth', hash);
-      sessionStorage.setItem('perfil', 'consulta');
-      aplicarPerfil('consulta');
-      document.getElementById('login-bg').style.display = 'none';
-      inp.value = '';
-      _iniciarApp();
-    } else {
-      var err = document.getElementById('login-err');
-      err.style.display = 'block';
-      inp.value = '';
-      inp.focus();
-      setTimeout(function(){ err.style.display='none'; }, 3000);
-    }
-  });
+ var email=document.getElementById('login-email').value.trim(), senha=document.getElementById('login-input').value;
+ var err=document.getElementById('login-err');
+ err.style.display='block'; err.textContent='Autenticação em preparação. Acesso temporariamente bloqueado.';
 }
-
 function aplicarPerfil(perfil){
   _perfilAtual = perfil;
   var badge = document.getElementById('perfil-badge');
@@ -59,18 +21,7 @@ function aplicarPerfil(perfil){
   }
 }
 
-function verificarLogin(){
-  var auth = sessionStorage.getItem('auth');
-  var perfil = sessionStorage.getItem('perfil');
-  if(auth === SENHA_ADM || auth === SENHA_CONS){
-    document.getElementById('login-bg').style.display = 'none';
-    aplicarPerfil(perfil === 'consulta' ? 'consulta' : 'adm');
-    return true;
-  }
-  document.getElementById('login-bg').style.display = 'flex';
-  setTimeout(function(){ document.getElementById('login-input').focus(); }, 100);
-  return false;
-}
+function verificarLogin(){ document.getElementById('login-bg').style.display='flex'; return false; }
 
 // ── INIT ──
 // Interceptar push/splice em CONS e PAG_OJI para autosave automático
@@ -85,43 +36,6 @@ function verificarLogin(){
 })();
 
 // Correção pontual: 10 registros com valor divergente entre CONS e PAG_OJI
-var _FIXES_OJI=[
-  {id:'cc02ccd5-6b97-4ada-86ee-1bdfa831f790',doc:8802,valor:-1694.61},
-  {id:'b127c08b-5b0b-4fc8-b07f-eab8bd667aac',doc:8806,valor:-1108.93},
-  {id:'8f4630e6-20ab-4e71-a1d6-1a62a940300f',doc:8820,valor:-1694.61},
-  {id:'03e8dd42-886f-4978-bcea-b5ecb19b6d92',doc:8823,valor:-1219.4},
-  {id:'4f0b23ca-7021-4365-8c47-3d320ab4733e',doc:2,valor:-150.86},
-  {id:'7e6a5907-542c-49c8-8f51-337f2e693bfe',doc:3,valor:-150.86},
-  {id:'ebf1ebc4-2ca1-4751-b884-88170bc88c01',doc:4,valor:-150.86},
-  {id:'04a577cf-9386-4143-9df2-8ef6d2374c80',doc:9,valor:-150.86},
-  {id:'fd0202cb-beed-4bb4-857c-fe998f29ad14',doc:10,valor:-150.86},
-  {id:'d9e9841a-a594-4f84-afd5-e0551ce6f175',doc:16,valor:-150.86}
-];
-function corrigirDivergenciasOji(){
-  if(!_sbOnline) return;
-  var promises=[];
-  _FIXES_OJI.forEach(function(fix){
-    var reg=PAG_OJI.find(function(r){return r.id===fix.id;});
-    if(!reg || Math.abs(reg.valor - fix.valor) < 0.01) return; // já correto
-    promises.push(
-      sbFetch('pagamentos_oji?id=eq.'+fix.id,{
-        method:'PATCH',
-        headers:Object.assign({},sbHeaders(),{'Prefer':'return=minimal'}),
-        body:JSON.stringify({valor:fix.valor})
-      }).then(function(){
-        reg.valor=fix.valor;
-      })
-    );
-  });
-  if(promises.length){
-    Promise.all(promises).then(function(){
-      afOji();
-      renderDashboard();
-      console.log('Divergências OJI corrigidas ('+promises.length+' registros).');
-    });
-  }
-}
-
 function _iniciarApp(){
   initFilterDropdowns();
   carregarDados().then(function(){
@@ -131,7 +45,7 @@ function _iniciarApp(){
     if(typeof rebuildOjiMesFilter==='function') rebuildOjiMesFilter();
     if(typeof rebuildOjiAnoFilter==='function') rebuildOjiAnoFilter();
     afOji();
-    corrigirDivergenciasOji();
+
     carregarFrotas().then(function(){
       renderDashboard();
       updateHomeCards();
@@ -221,7 +135,7 @@ function initFrete(){
 function carregarFrete(){
   if(!_sbOnline){
     try{
-      var cached = localStorage.getItem('tabela_frete_cache');
+      var cached = localStorage.getItem('novatrans_v2_tabela_frete_cache');
       if(cached) FRETE = JSON.parse(cached);
     }catch(e){}
     return Promise.resolve();
@@ -238,12 +152,12 @@ function carregarFrete(){
               pedagio_volta:(r.pedagio_volta!=null ? parseFloat(r.pedagio_volta) : null),
               pickup:parseFloat(r.pickup)||0, truck:parseFloat(r.truck)||0, carreta:parseFloat(r.carreta)||0};
     });
-    try{ localStorage.setItem('tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
   })
   .catch(function(e){
     console.warn('Erro ao carregar tabela_frete, usando cache:', e);
     try{
-      var cached = localStorage.getItem('tabela_frete_cache');
+      var cached = localStorage.getItem('novatrans_v2_tabela_frete_cache');
       if(cached) FRETE = JSON.parse(cached);
     }catch(e2){}
   });
@@ -579,7 +493,7 @@ function salvarRota(){
     } else {
       FRETE.push(item);
     }
-    try{ localStorage.setItem('tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
     fecharModalRota();
     filtrarFrete();
     renderCardsFrete();
@@ -605,7 +519,7 @@ function excluirRota(id, fecharModal){
   .then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     FRETE = FRETE.filter(function(x){return x.id!==id;});
-    try{ localStorage.setItem('tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
+    try{ localStorage.setItem('novatrans_v2_tabela_frete_cache', JSON.stringify(FRETE)); }catch(e){}
     if(_rotaExpandidaId === id) _rotaExpandidaId = null;
     if(fecharModal) fecharModalRota();
     filtrarFrete();
@@ -630,7 +544,7 @@ var _coletaEditGrupo = null;
 function carregarColetas(){
   if(!_sbOnline){
     try{
-      var cached = localStorage.getItem('coletas_adicionais_cache');
+      var cached = localStorage.getItem('novatrans_v2_coletas_adicionais_cache');
       if(cached) COLETAS = JSON.parse(cached);
     }catch(e){}
     return Promise.resolve();
@@ -644,12 +558,12 @@ function carregarColetas(){
     rows.forEach(function(r){
       COLETAS[r.grupo] = {pickup:r.pickup, truck:r.truck, carreta:r.carreta};
     });
-    try{ localStorage.setItem('coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
+    try{ localStorage.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
   })
   .catch(function(e){
     console.warn('Erro ao carregar coletas_adicionais, usando cache:', e);
     try{
-      var cached = localStorage.getItem('coletas_adicionais_cache');
+      var cached = localStorage.getItem('novatrans_v2_coletas_adicionais_cache');
       if(cached) COLETAS = JSON.parse(cached);
     }catch(e2){}
   });
@@ -731,7 +645,7 @@ function salvarColeta(grupo){
   .then(function(resultado){
     var salvo = Array.isArray(resultado) ? resultado[0] : resultado;
     COLETAS[grupo] = {pickup:salvo.pickup, truck:salvo.truck, carreta:salvo.carreta};
-    try{ localStorage.setItem('coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
+    try{ localStorage.setItem('novatrans_v2_coletas_adicionais_cache', JSON.stringify(COLETAS)); }catch(e){}
     renderColetasPainel();
   })
   .catch(function(e){
