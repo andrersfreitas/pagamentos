@@ -204,6 +204,7 @@ function _atualizarBtnsTema(t){
 
 // Carregar dados do Supabase (nuvem) ou localStorage (cache)
 verificarLogin();
+window.addEventListener('hashchange',prepararRedefinicao);
 prepararRedefinicao();
 if(document.getElementById('login-bg').style.display === 'none'){
   _iniciarApp();
