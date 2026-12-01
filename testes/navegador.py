@@ -26,6 +26,7 @@ def verify(browser, url, role, width):
     page.set_default_timeout(7000)
     errors = []
     changes = []
+    recovery_requests = 0
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("dialog", lambda dialog: dialog.accept())
     documents = [
@@ -38,6 +39,7 @@ def verify(browser, url, role, width):
     payments = [dict(id=PAY_ID, doc=90003, data="2026-11-10", valor=-37.50)]
 
     def api(route):
+        nonlocal recovery_requests
         request = route.request
         path = urlparse(request.url).path
         headers = {"access-control-allow-origin": "*", "access-control-expose-headers": "content-range"}
@@ -57,6 +59,10 @@ def verify(browser, url, role, width):
             data = {}
         elif path.endswith("/recover"):
             assert "redirect_to=" in request.url
+            recovery_requests += 1
+            if recovery_requests == 1:
+                route.fulfill(status=429, headers=headers, json={"code": "over_email_send_rate_limit"})
+                return
             data = {}
         elif path.endswith("/user"):
             data = {"app_metadata": {"novatrans_role": role}}
@@ -85,6 +91,8 @@ def verify(browser, url, role, width):
     page.goto(url)
     expect(page.locator("#nt-app")).to_have_attribute("inert", "")
     page.locator("#login-email").fill("fixture@example.test")
+    page.get_by_role("button", name="Esqueci minha senha").click()
+    expect(page.locator("#login-err")).to_contain_text("Muitas tentativas seguidas")
     page.get_by_role("button", name="Esqueci minha senha").click()
     expect(page.locator("#login-err")).to_contain_text("receberá instruções")
     page.locator("#login-input").fill("incorreta")
