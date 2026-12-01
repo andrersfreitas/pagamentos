@@ -1,210 +1,44 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novatrans 2.0 — Avaliação de layouts</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Novatrans 2.0 — novos conceitos</title>
 <style>
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#252a31;background:#edf0f2;font-synthesis:none}
-*{box-sizing:border-box}
-body{margin:0}
-button{font:inherit;cursor:pointer}
-.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#fff;border-bottom:1px solid #dfe3e7;box-shadow:0 2px 12px #17212b0a}
-.toolbar-title{font-size:15px;font-weight:750}
-.toolbar-sub{font-size:12px;color:#737b84;margin-top:2px}
-.toolbar-group{display:flex;align-items:center;gap:7px}
-.choice{border:1px solid #d9dee3;border-radius:9px;background:#fff;color:#39414a;padding:8px 12px;font-size:13px;font-weight:650}
-.choice[aria-pressed=true]{background:#24292f;color:white;border-color:#24292f}
-.view-choice[aria-pressed=true]{background:#e58a24;color:#24292f;border-color:#e58a24}
-.stage{padding:22px;max-width:1480px;margin:auto}
-.stage.mobile{width:100%;max-width:430px;height:calc(100vh - 72px);min-height:670px;overflow:auto;padding:8px;background:#dce1e5;border:1px solid #c8ced4;border-radius:24px;box-shadow:0 14px 44px #19212b1c}
-.layout{display:none;background:#f6f7f8;min-height:780px;border:1px solid #dfe3e7;border-radius:16px;overflow:hidden;box-shadow:0 12px 36px #202a3314}
-.stage[data-layout="1"] .layout1,.stage[data-layout="2"] .layout2,.stage[data-layout="3"] .layout3{display:block}
-.stage.mobile .layout{min-height:0;border-radius:17px;box-shadow:none}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
-.brand-mark{display:grid;place-items:center;width:36px;height:36px;background:#e58a24;border-radius:10px;color:#fff;font-size:18px}
-.brand-name{font-size:15px}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e8eb}
-.demo-tag{font-size:11px;font-weight:650;color:#7b5b31;background:#fff2df;border-radius:20px;padding:6px 9px;white-space:nowrap}
-.nav{display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:#fff;border-right:1px solid #e6e9ec}
-.nav-label{font-size:10px;letter-spacing:.09em;color:#89919a;font-weight:750;padding:12px 10px 5px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:#5b626b;font-size:13px;font-weight:550}
-.nav-item.active{background:#fff2df;color:#9a5810;font-weight:750}
-.nav-icon{width:20px;text-align:center;font-size:15px}
-.shell{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:730px}
-.content{padding:26px;min-width:0}
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
-h1{font-size:24px;letter-spacing:-.035em;margin:0 0 4px}
-.subtitle{color:#7d858e;font-size:13px}
-.period{background:#fff;border:1px solid #e0e4e8;border-radius:9px;padding:9px 12px;color:#4b535c;font-size:12px;font-weight:650;white-space:nowrap}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}
-.kpi{background:#fff;border:1px solid #e4e7ea;border-radius:12px;padding:16px;min-width:0}
-.kpi-label{font-size:12px;color:#717982}
-.kpi-val{font-size:clamp(19px,2.1vw,27px);font-weight:780;letter-spacing:-.035em;margin:9px 0 4px;white-space:nowrap}
-.kpi-note{font-size:11px;color:#8b929a}
-.kpi .positive{color:#27815b}.kpi .negative{color:#ba5148}
-.accent{height:3px;width:38px;background:#e58a24;border-radius:4px;margin-bottom:11px}
-.grid-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr);gap:14px;margin-bottom:14px}
-.grid-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.panel{background:#fff;border:1px solid #e4e7ea;border-radius:12px;padding:18px;min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
-h2{font-size:14px;margin:0;font-weight:750}
-.small{font-size:11px;color:#89919a}
-.chart{height:180px;display:flex;align-items:flex-end;gap:clamp(8px,2vw,20px);padding:12px 10px 0;border-bottom:1px solid #e6e9ec;background:repeating-linear-gradient(to top,transparent 0,transparent 43px,#eef0f2 44px,#eef0f2 45px)}
-.bar-group{height:100%;display:flex;align-items:flex-end;gap:4px;flex:1;justify-content:center;position:relative}
-.bar{display:block;width:min(18px,34%);background:#e58a24;border-radius:4px 4px 0 0}
-.bar.alt{background:#b7c0c8}
-.months{display:flex;justify-content:space-around;color:#858d96;font-size:10px;padding:8px 0 0}
-.legend{display:flex;gap:14px;margin-top:12px;color:#6e7680;font-size:11px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e58a24;margin-right:5px}.dot.gray{background:#b7c0c8}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf0f2;font-size:12px}
-.row:last-child{border:0}
-.row strong{font-size:12px}
-.status{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;background:#fff2df;color:#9a5810}
-.status.green{background:#e8f5ee;color:#28734f}
-.progress{height:7px;background:#edf0f2;border-radius:8px;overflow:hidden;margin:10px 0 8px}
-.progress span{display:block;width:84%;height:100%;background:#e58a24;border-radius:8px}
-.vehicle{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f2;font-size:12px}
-.vehicle:last-child{border:0}
-.vehicle-line{height:7px;background:#f0f1f2;border-radius:8px;flex:1;overflow:hidden}
-.vehicle-line i{display:block;height:100%;background:#e58a24;border-radius:8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.action{border:1px solid #e0e4e8;border-radius:8px;padding:9px 11px;background:#fff;color:#4b535c;font-size:11px;font-weight:650}
-.action.primary{background:#e58a24;border-color:#e58a24;color:#24292f}
-.list{display:flex;flex-direction:column}
-.footnote{padding:12px 18px;color:#8a929b;font-size:10px}
-.header-actions{display:flex;gap:8px;align-items:center;color:#737b84;font-size:12px}
-.round{width:34px;height:34px;border:1px solid #e1e5e8;border-radius:50%;display:grid;place-items:center;background:#fff}
-.pill{display:inline-flex;align-items:center;gap:6px;background:#f2f4f6;padding:6px 9px;border-radius:20px;font-size:11px;color:#616a73;font-weight:650}
-.layout2 .topline{padding:13px 24px}
-.layout2 .subnav{display:flex;gap:8px;overflow:auto;padding:10px 24px;background:#fff;border-bottom:1px solid #e6e9ec}
-.layout2 .subnav span{white-space:nowrap;padding:8px 11px;border-radius:8px;font-size:12px;color:#68717a}
-.layout2 .subnav span:first-child{background:#fff2df;color:#9a5810;font-weight:750}
-.layout2 .content{max-width:1220px;margin:0 auto;padding:28px}
-.layout2 .kpi{padding:18px 20px;border-top:3px solid #e58a24}
-.layout2 .grid-main{grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr)}
-.layout2 .mini-stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.layout2 .mini-stat div{padding:12px;background:#f7f8f9;border-radius:9px}
-.layout2 .mini-stat b{display:block;font-size:16px;margin-top:6px}
-.layout2 .activity{border-left:2px solid #f1d4ad;padding-left:14px;margin:4px 0 4px 5px}
-.layout2 .activity .row{position:relative}
-.layout2 .activity .row:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#e58a24;left:-19px;top:16px}
-.layout3 .shell{grid-template-columns:74px minmax(0,1fr)}
-.layout3 .nav{align-items:center;padding:18px 8px}
-.layout3 .nav-label,.layout3 .nav-text{display:none}
-.layout3 .nav-item{justify-content:center;width:46px;height:44px;padding:0}
-.layout3 .nav-icon{font-size:18px}
-.layout3 .content{padding:24px}
-.layout3 .focus{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:14px;margin:14px 0}
-.layout3 .focus-main{background:#fff;border:1px solid #e4e7ea;border-radius:12px;padding:20px}
-.layout3 .focus-alert{background:#fff8ef;border:1px solid #f4dfc5;border-radius:12px;padding:18px}
-.layout3 .focus-alert .row{border-color:#f2e6d8}
-.layout3 .focus-title{font-size:12px;color:#858d96;margin-bottom:8px}
-.layout3 .focus-number{font-size:32px;letter-spacing:-.04em;font-weight:800}
-.layout3 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 10px}
-.layout3 .day{background:#f5f6f7;border-radius:8px;text-align:center;padding:9px 3px;color:#69717a;font-size:10px}
-.layout3 .day b{display:block;font-size:12px;color:#30363c;margin-top:4px}
-.layout3 .day.marked{background:#fff0dc;color:#8e5716}
-.mobile-tabs{display:none}
-.stage.mobile .layout .shell{display:block;min-height:0}
-.stage.mobile .layout .nav{display:none}
-.stage.mobile .layout .content{padding:17px 13px 80px}
-.stage.mobile .layout .topline{padding:10px 12px}
-.stage.mobile .layout .brand-mark{width:32px;height:32px}
-.stage.mobile .layout .brand-name{font-size:13px}
-.stage.mobile .layout .demo-tag{font-size:9px;padding:5px 7px}
-.stage.mobile .layout .page-head{align-items:flex-start;flex-direction:column;margin-bottom:14px}
-.stage.mobile .layout .period{font-size:11px;padding:7px 9px}
-.stage.mobile .layout .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stage.mobile .layout .kpi{padding:12px 11px}
-.stage.mobile .layout .kpi-val{font-size:18px}
-.stage.mobile .layout .grid-main,.stage.mobile .layout .grid-bottom,.stage.mobile .layout3 .focus{grid-template-columns:minmax(0,1fr)}
-.stage.mobile .layout .chart{height:150px}
-.stage.mobile .layout2 .content{padding:17px 13px 80px}
-.stage.mobile .layout2 .subnav{padding:8px 10px;gap:2px}
-.stage.mobile .layout2 .subnav span{font-size:10px;padding:7px 8px}
-.stage.mobile .layout2 .mini-stat{grid-template-columns:1fr 1fr}
-.stage.mobile .layout3 .shell{display:block}
-.stage.mobile .layout3 .nav{display:none}
-.stage.mobile .layout3 .focus-number{font-size:28px}
-.stage.mobile .layout3 .week{gap:3px}
-.stage.mobile .layout3 .day{padding:8px 1px;font-size:9px}
-.stage.mobile .mobile-tabs{display:flex;position:sticky;bottom:0;z-index:5;justify-content:space-around;gap:4px;padding:11px 5px calc(11px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e4e7ea;color:#65707a;font-size:10px}
-.stage.mobile .mobile-tabs span{text-align:center}
-.stage.mobile .layout2 .mobile-tabs,.stage.mobile .layout1 .mobile-tabs,.stage.mobile .layout3 .mobile-tabs{display:flex}
-.note{max-width:1480px;margin:0 auto 18px;padding:0 22px;color:#6f7881;font-size:12px}
-.stage.mobile+.note{max-width:430px;padding:8px 18px;margin-top:6px}
-@media(max-width:800px){
- .stage:not(.mobile){padding:10px}
- .stage:not(.mobile) .layout .shell{grid-template-columns:160px minmax(0,1fr)}
- .stage:not(.mobile) .layout .content{padding:18px}
- .stage:not(.mobile) .layout .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
- .stage:not(.mobile) .layout .grid-main,.stage:not(.mobile) .layout .grid-bottom,.stage:not(.mobile) .layout3 .focus{grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-/* Nova direção visual: cada alternativa tem uma linguagem própria. */
-.layout1{background:#f1f4f5}.layout1 .topline{background:#172a35;color:#f6f8f9;border:0;padding:16px 22px}.layout1 .topline .muted{color:#b4c1c8}.layout1 .nav{background:#172a35;color:#d5dfe4}.layout1 .nav small{color:#81939d;letter-spacing:.14em}.layout1 .nav div{border-radius:8px}.layout1 .nav .active{background:#263e4a;color:white;border-left:3px solid #ef9a36}.layout1 .content{background:#f1f4f5}.layout1 .panel,.layout1 .home-card{box-shadow:0 5px 18px #17303b0b;border-color:transparent}.layout1 .kpi{border:0;border-left:3px solid #ef9a36}.layout1 .hero-value{font-size:40px;letter-spacing:-.06em;color:#172a35}.layout1 .panels{grid-template-columns:1.45fr .8fr}.layout1 .panel:first-child{background:#fff}.layout1 .panel:last-child{background:#fff9ef}
-.layout2{background:#fbfaf6}.layout2 .topline{background:#fbfaf6;border:0;padding:22px 5%}.layout2 .brand-mark{border-radius:50%;background:#b87937}.layout2 .content{max-width:1120px;margin:auto;padding:32px 44px}.layout2 h1,.layout2 .page-head h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.055em;font-size:38px}.layout2 .page-head{border-bottom:1px solid #d8d4c9;padding-bottom:20px}.layout2 .kpi,.layout2 .panel{background:transparent;border:0;border-radius:0;box-shadow:none}.layout2 .kpi{border-top:1px solid #d8d4c9;padding:16px 4px}.layout2 .kpi-val{font-family:Georgia,serif;font-weight:500;font-size:28px}.layout2 .panels{grid-template-columns:1.15fr .85fr;gap:28px;border-top:1px solid #d8d4c9;padding-top:16px}.layout2 .panel{padding:15px 4px}.layout2 .panel h3{font-family:Georgia,serif;font-size:18px;font-weight:500}.layout2 .home-card{background:transparent;border:0;border-bottom:1px solid #d8d4c9;border-radius:0;box-shadow:none;text-align:left}.layout2 .home-card:hover{transform:none;background:#f4f0e8}
-.layout3{background:#f3f6f8}.layout3 .topline{background:#fff;border-bottom:1px solid #dfe5e9}.layout3 .shell{grid-template-columns:76px minmax(0,1fr)}.layout3 .nav{background:#fff;border-right:1px solid #e1e7eb}.layout3 .nav div{font-size:0;text-align:center;padding:13px 4px}.layout3 .nav div:first-letter{font-size:19px}.layout3 .nav .active{background:#e9f3f7;color:#186784}.layout3 .content{background:#f3f6f8;padding:24px 30px}.layout3 .kpi{border-left:4px solid #e58a24;border-radius:8px}.layout3 .panels{grid-template-columns:1.1fr .9fr}.layout3 .panel:first-child{border-top:3px solid #1e8297}.layout3 .panel:last-child{background:#fff8ee;border-color:#f1ddc2}.layout3 .home-card{border-radius:10px;border-left:4px solid #1e8297}
-.layout1 .nav,.layout3 .nav{min-width:0}
-@media(max-width:700px){.layout1 .panels,.layout3 .panels{grid-template-columns:1fr}.layout1 .content,.layout3 .content{padding:16px 12px 70px}.layout1 .hero-value{font-size:32px}.layout2 .content{padding:20px 14px 70px}.layout2 h1,.layout2 .page-head h2{font-size:31px}.layout2 .panels{grid-template-columns:1fr;gap:5px}.layout2 .kpi-val{font-size:22px}.layout3 .shell{display:block}.layout3 .nav{display:none}}
-</style>
-</head>
-<body>
-<header class="toolbar">
- <div><div class="toolbar-title">Novatrans 2.0 · Avaliação de layouts</div><div class="toolbar-sub">Três direções visuais distintas · desktop e mobile</div></div>
- <div class="toolbar-group" role="group" aria-label="Escolha um layout">
-  <button class="choice" data-pick-layout="1" aria-pressed="true">1 · Centro de gestão</button>
-  <button class="choice" data-pick-layout="2" aria-pressed="false">2 · Editorial</button>
-  <button class="choice" data-pick-layout="3" aria-pressed="false">3 · Fluxo operacional</button>
- </div>
- <div class="toolbar-group" role="group" aria-label="Tamanho da prévia">
-  <button class="choice view-choice" data-pick-view="desktop" aria-pressed="true">Desktop</button>
-  <button class="choice view-choice" data-pick-view="mobile" aria-pressed="false">Mobile</button>
- </div>
-</header>
-<main id="stage" class="stage" data-layout="1" data-view="desktop">
-<section class="layout layout1" aria-label="Layout 1: Visão geral">
- <div class="topline"><div class="brand"><span class="brand-mark">N</span><span class="brand-name">NOVATRANS <span style="font-weight:500;color:#89919a">| Financeiro</span></span></div><div class="header-actions"><span class="demo-tag">Prévia demonstrativa</span><span class="round">AF</span></div></div>
- <div class="shell">
-  <nav class="nav" aria-label="Navegação principal"><span class="nav-label">PRINCIPAL</span><div class="nav-item active"><span class="nav-icon">⌂</span><span class="nav-text">Visão geral</span></div><span class="nav-label">FINANCEIRO</span><div class="nav-item"><span class="nav-icon">▤</span><span class="nav-text">Documentos fiscais</span></div><div class="nav-item"><span class="nav-icon">R$</span><span class="nav-text">Pagamentos OJI</span></div><div class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Previsão</span></div><span class="nav-label">OPERAÇÃO</span><div class="nav-item"><span class="nav-icon">⇄</span><span class="nav-text">Fretes e frota</span></div><div class="nav-item"><span class="nav-icon">▦</span><span class="nav-text">Relatórios</span></div></nav>
-  <div class="content">
-   <div class="page-head"><div><h1>Visão geral</h1><div class="subtitle">Resumo financeiro da operação</div></div><div class="period">Novembro 2026⌄</div></div>
-   <div class="kpis"><article class="kpi"><div class="accent"></div><div class="kpi-label">Faturamento</div><div class="kpi-val">R$ 58.400</div><div class="kpi-note">Total emitido</div></article><article class="kpi"><div class="accent"></div><div class="kpi-label">Recebido</div><div class="kpi-val positive">R$ 49.200</div><div class="kpi-note">84,2% do total</div></article><article class="kpi"><div class="accent"></div><div class="kpi-label">Em atraso</div><div class="kpi-val negative">R$ 3.600</div><div class="kpi-note">Vencidos</div></article><article class="kpi"><div class="accent"></div><div class="kpi-label">A vencer</div><div class="kpi-val">R$ 5.600</div><div class="kpi-note">Previstos</div></article></div>
-   <div class="grid-main"><article class="panel"><div class="panel-head"><div><h2>Evolução financeira</h2><span class="small">Faturado e recebido nos últimos 6 meses</span></div><span class="pill">Mensal⌄</span></div><div class="chart"><div class="bar-group"><i class="bar" style="height:58%"></i><i class="bar alt" style="height:50%"></i></div><div class="bar-group"><i class="bar" style="height:75%"></i><i class="bar alt" style="height:66%"></i></div><div class="bar-group"><i class="bar" style="height:62%"></i><i class="bar alt" style="height:57%"></i></div><div class="bar-group"><i class="bar" style="height:88%"></i><i class="bar alt" style="height:74%"></i></div><div class="bar-group"><i class="bar" style="height:80%"></i><i class="bar alt" style="height:75%"></i></div><div class="bar-group"><i class="bar" style="height:95%"></i><i class="bar alt" style="height:80%"></i></div></div><div class="months"><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span></div><div class="legend"><span><i class="dot"></i>Faturado</span><span><i class="dot gray"></i>Recebido</span></div></article><article class="panel"><div class="panel-head"><h2>Próximos vencimentos</h2><span class="small">Ver todos →</span></div><div class="list"><div class="row"><span>10 dez · 4 documentos</span><strong>R$ 2.400</strong></div><div class="row"><span>20 dez · 3 documentos</span><strong>R$ 1.850</strong></div><div class="row"><span>30 dez · 2 documentos</span><strong>R$ 1.350</strong></div><div class="row"><span>Progresso de recebimento</span><span class="status green">84,2%</span></div><div class="progress"><span></span></div><span class="small">R$ 49.200 recebidos de R$ 58.400</span></div></article></div>
-   <div class="grid-bottom"><article class="panel"><div class="panel-head"><h2>Faturamento por veículo</h2><span class="small">Este período</span></div><div class="vehicle"><span style="width:75px">Carreta</span><span class="vehicle-line"><i style="width:50%"></i></span><strong>R$ 29.200</strong></div><div class="vehicle"><span style="width:75px">Truck</span><span class="vehicle-line"><i style="width:35%"></i></span><strong>R$ 20.440</strong></div><div class="vehicle"><span style="width:75px">Pick-up</span><span class="vehicle-line"><i style="width:15%"></i></span><strong>R$ 8.760</strong></div></article><article class="panel"><div class="panel-head"><h2>Acesso rápido</h2><span class="small">Atalhos</span></div><div class="actions"><button class="action primary">+ Importar documentos</button><button class="action">Abrir consolidado</button><button class="action">Pagamentos OJI</button><button class="action">Tabela de fretes</button></div></article></div>
-  </div>
- </div><div class="mobile-tabs"><span>⌂<br>Início</span><span>▤<br>Docs</span><span>R$<br>OJI</span><span>⋯<br>Mais</span></div><div class="footnote">Dados demonstrativos · Os valores reais serão carregados do Supabase ao implementar</div>
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#202a32;background:#edf1f3;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}
+.tools{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #dce2e6;padding:11px 18px}.tools strong{font-size:14px}.tools small{display:block;color:#7b858d;font-size:11px;margin-top:3px}.choices{display:flex;gap:6px;flex-wrap:wrap}.pick{border:1px solid #d6dde2;border-radius:9px;background:#fff;padding:8px 11px;font-size:11px;font-weight:750;color:#3d4851}.pick[aria-pressed=true]{background:#202e39;color:white;border-color:#202e39}.pick.view[aria-pressed=true]{background:#eb8c2d;color:#1f2930;border-color:#eb8c2d}
+#stage{max-width:1480px;margin:auto;padding:20px}.mobile#stage{width:100%;max-width:430px;height:calc(100vh - 68px);min-height:650px;overflow:auto;padding:8px;background:#dfe4e7;border-radius:24px}
+.concept{display:none;overflow:hidden;min-height:780px;background:#f7f9fa;border:1px solid #dce2e6;border-radius:18px;box-shadow:0 12px 36px #19283213}.mobile .concept{min-height:0;border-radius:18px;box-shadow:none}#stage[data-design="1"] .one,#stage[data-design="2"] .two,#stage[data-design="3"] .three{display:block}
+.top{height:60px;background:#fff;border-bottom:1px solid #e5e9ec;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:850;letter-spacing:.07em}.brand i{display:grid;place-items:center;width:32px;height:32px;background:#e98a2a;color:#fff;border-radius:9px;font-style:normal}.muted{color:#7e8991;font-size:11px}.badge{background:#fff1df;color:#965511;border-radius:20px;padding:6px 9px;font-size:9px;font-weight:800}
+h1{font-size:26px;letter-spacing:-.045em;margin:0 0 5px}h2{font-size:13px;margin:0 0 5px}.sub{font-size:11px;color:#7d8790}.period{border:1px solid #dfe4e7;background:#fff;border-radius:8px;padding:8px 11px;font-size:10px;color:#48545e}.panel{background:white;border:1px solid #e4e9ec;border-radius:12px;padding:16px;min-width:0}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f3;font-size:10px}.row:last-child{border:0}.row b{font-size:11px}.green{color:#267b56}.red{color:#b84d42}.layout-note{padding:10px 16px;color:#8b949b;font-size:9px}
+.mobile-nav{display:none}
+.cockpit{background:#f2f5f6}.cockpit .top{background:#1e303a;color:white;border:0}.cockpit .top .muted{color:#becbd1}.cockpit-body{padding:26px 30px}.cockpit-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}.cockpit-focus{display:grid;grid-template-columns:1.35fr .65fr;gap:12px;margin-bottom:12px}.balance{background:#20343f;color:#fff;border-radius:15px;padding:21px 24px;position:relative;overflow:hidden}.balance:after{content:"";position:absolute;width:230px;height:230px;right:-80px;top:-135px;border:1px solid #ffffff2c;border-radius:50%;box-shadow:0 0 0 26px #ffffff0d,0 0 0 52px #ffffff09}.balance label,.metric label{font-size:9px;letter-spacing:.13em;font-weight:800;color:#aab9c0}.balance strong{display:block;font-size:40px;letter-spacing:-.06em;margin:9px 0}.balance .sub{color:#c1cdd2}.mix{display:flex;align-items:center;gap:14px}.donut{width:85px;height:85px;flex:none;border-radius:50%;background:conic-gradient(#e99035 0 68%,#8bc5a4 68% 91%,#dce4e8 91%);display:grid;place-items:center}.donut:before{content:"68%";display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:white;font-weight:850;font-size:15px}.mix-legend{font-size:10px;color:#65717a}.mix-legend div{padding:5px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.metric{background:#fff;padding:13px 15px;border-radius:10px;border:1px solid #e2e8eb}.metric strong{display:block;font-size:19px;margin:7px 0 3px;letter-spacing:-.03em}.cockpit-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.bars{height:150px;display:flex;align-items:end;justify-content:space-around;background:repeating-linear-gradient(to top,transparent 0,transparent 35px,#edf0f2 36px,#edf0f2 37px);margin-top:12px}.bars i{width:18px;background:#e99035;border-radius:4px 4px 0 0}.bars i:nth-child(even){background:#9ab6bd}.months{display:flex;justify-content:space-around;color:#929ba2;font-size:9px;padding-top:8px}
+.ledger{background:#fbfaf6;color:#252a27}.ledger .top{background:#fbfaf6;border:0;padding:0 5%}.ledger .brand i{border-radius:50%;background:#ad7339}.ledger-nav{font-size:10px;color:#73786f;word-spacing:14px}.ledger-main{max-width:1120px;margin:auto;padding:35px 42px}.kicker{font-size:9px;letter-spacing:.16em;color:#a0672a;font-weight:850}.ledger h1{font:500 42px/1.03 Georgia,serif;margin:9px 0}.ledger h1 em{color:#bd7a37}.ledger-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #d9d6cc;padding-bottom:18px}.ledger-total{display:grid;grid-template-columns:.8fr 1.2fr;gap:25px;padding:20px 0;border-bottom:1px solid #d9d6cc}.ledger-total strong{display:block;font:500 49px Georgia,serif;margin:8px 0}.ledger-bars{height:130px;display:flex;align-items:end;justify-content:space-around;background:repeating-linear-gradient(to top,transparent 0,transparent 31px,#ebe8df 32px,#ebe8df 33px)}.ledger-bars i{width:20px;background:#c18443}.ledger-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:18px 0;border-bottom:1px solid #d9d6cc}.ledger-kpis div{padding-left:14px;border-left:1px solid #d9d6cc}.ledger-kpis b{display:block;font:500 22px Georgia,serif;margin:8px 0}.ledger-lower{display:grid;grid-template-columns:1fr 1fr;gap:35px;padding-top:20px}.ledger-lower h2{font:500 17px Georgia,serif}.ledger .row{border-color:#e8e5dc}
+.tower{background:#f4f7f8}.tower .top{height:66px}.tower-search{border:1px solid #e1e7ea;background:#f7f9fa;border-radius:9px;padding:9px 13px;color:#808b93;font-size:10px;min-width:230px}.tower-main{padding:24px 28px}.tower-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:15px}.tower-kpis{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #e1e7ea;border-radius:12px;overflow:hidden}.tower-kpis div{padding:13px 15px;border-right:1px solid #edf0f2}.tower-kpis div:last-child{border:0}.tower-kpis label{font-size:9px;color:#7d8790;font-weight:800}.tower-kpis b{display:block;font-size:18px;margin:7px 0 3px}.tower-middle{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:12px 0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}.day{background:#f5f7f8;border-radius:8px;padding:9px 2px;text-align:center;font-size:9px;color:#75818a}.day b{display:block;font-size:12px;color:#29343c;margin:5px 0}.day.active{background:#fff0dc;color:#995b18}.day small{font-size:8px}.alert{background:#fff8ef;border-color:#f0dfc8}.action{margin-top:10px;border:0;border-radius:8px;background:#e98a2a;color:white;padding:9px 12px;font-size:10px;font-weight:800}.feed{display:grid;grid-template-columns:1fr 135px 90px;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f2;font-size:10px}
+.mobile .top{height:52px;padding:0 12px}.mobile .top .badge{font-size:8px}.mobile .cockpit-body,.mobile .tower-main{padding:16px 12px 72px}.mobile .cockpit-title,.mobile .tower-head{align-items:flex-start;flex-direction:column;gap:10px}.mobile .cockpit-focus,.mobile .cockpit-grid,.mobile .ledger-lower,.mobile .tower-middle{grid-template-columns:1fr}.mobile .balance{padding:17px}.mobile .balance strong{font-size:32px}.mobile .stats{grid-template-columns:repeat(2,1fr);gap:7px}.mobile .stats .metric:last-child{grid-column:span 2}.mobile .metric{padding:11px}.mobile .metric strong{font-size:16px}.mobile .ledger-main{padding:21px 14px 72px}.mobile .ledger-nav{display:none}.mobile .ledger h1{font-size:34px}.mobile .ledger-head{align-items:flex-start;flex-direction:column;gap:10px}.mobile .ledger-total{grid-template-columns:1fr;gap:10px}.mobile .ledger-total strong{font-size:39px}.mobile .ledger-kpis{gap:5px}.mobile .ledger-kpis div{padding-left:7px}.mobile .ledger-kpis b{font-size:15px}.mobile .tower-search{display:none}.mobile .tower-kpis{grid-template-columns:repeat(2,1fr)}.mobile .tower-kpis div:nth-child(2){border-right:0}.mobile .tower-kpis div:nth-child(-n+2){border-bottom:1px solid #edf0f2}.mobile .feed{grid-template-columns:1fr auto}.mobile .feed span:nth-child(2){display:none}.mobile .mobile-nav{display:flex;position:sticky;bottom:0;background:white;border-top:1px solid #e1e7ea;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));font-size:9px;color:#65717a}.mobile .mobile-nav span{text-align:center}
+@media(max-width:760px){#stage:not(.mobile){padding:9px}.cockpit-body,.tower-main{padding:18px 13px}.cockpit-focus,.cockpit-grid,.ledger-lower,.tower-middle{grid-template-columns:1fr}.stats,.ledger-kpis{grid-template-columns:repeat(2,1fr)}.ledger-main{padding:23px 15px}.ledger h1{font-size:35px}.ledger-total{grid-template-columns:1fr}.tower-kpis{grid-template-columns:repeat(2,1fr)}.tower-kpis div:nth-child(2){border-right:0}.tower-kpis div:nth-child(-n+2){border-bottom:1px solid #edf0f2}}
+</style></head><body>
+<header class="tools"><div><strong>Novatrans 2.0 · conceitos visuais</strong><small>Três experiências diferentes, construídas para a operação Novatrans</small></div><div class="choices"><button class="pick" data-design="1" aria-pressed="true">01 · Cockpit financeiro</button><button class="pick" data-design="2" aria-pressed="false">02 · Mapa de caixa</button><button class="pick" data-design="3" aria-pressed="false">03 · Torre de controle</button></div><div class="choices"><button class="pick view" data-view="desktop" aria-pressed="true">Desktop</button><button class="pick view" data-view="mobile" aria-pressed="false">Mobile</button></div></header>
+<main id="stage" data-design="1">
+<section class="concept one cockpit" aria-label="Cockpit financeiro">
+ <div class="top"><div class="brand"><i>N</i>NOVATRANS <span class="muted">· FINANCEIRO</span></div><span class="badge">PRÉVIA · VALORES FICTÍCIOS</span></div>
+ <div class="cockpit-body"><div class="cockpit-title"><div><h1>Visão de comando</h1><span class="sub">Faturamento, recebíveis e decisões prioritárias.</span></div><button class="period">Novembro 2026　⌄</button></div>
+ <div class="cockpit-focus"><article class="balance"><label>FATURAMENTO DO PERÍODO</label><strong>R$ 58.400</strong><span class="sub">↗ 8,4% acima do período anterior</span></article><article class="panel"><h2>Composição do caixa</h2><div class="mix"><div class="donut"></div><div class="mix-legend"><div>Recebido　<b>R$ 49,2 mil</b></div><div>A vencer　<b>R$ 5,6 mil</b></div><div>Vencido　<b>R$ 3,6 mil</b></div></div></div></article></div>
+ <div class="stats"><article class="metric"><label>DOCUMENTOS EMITIDOS</label><strong>647</strong><span class="sub">CT-e e NFS-e</span></article><article class="metric"><label>PAGAMENTOS OJI</label><strong>518</strong><span class="sub">lançamentos registrados</span></article><article class="metric"><label>EM ATRASO</label><strong class="red">R$ 3.600</strong><span class="sub">4 documentos</span></article></div>
+ <div class="cockpit-grid"><article class="panel"><h2>Trajetória do faturamento</h2><span class="sub">Comparativo faturado e recebido</span><div class="bars"><i style="height:48%"></i><i style="height:42%"></i><i style="height:62%"></i><i style="height:53%"></i><i style="height:57%"></i><i style="height:49%"></i><i style="height:78%"></i><i style="height:65%"></i><i style="height:91%"></i><i style="height:76%"></i></div><div class="months">Jun　 Jul　 Ago　 Set　 Out　 Nov</div></article><article class="panel"><h2>Próximos vencimentos</h2><div class="row"><span>10 dez · 4 docs</span><b>R$ 2.400</b></div><div class="row"><span>20 dez · 3 docs</span><b>R$ 1.850</b></div><div class="row"><span>30 dez · 2 docs</span><b>R$ 1.350</b></div><div class="row"><span>OJI · conciliar</span><b>3 itens</b></div></article></div></div><div class="mobile-nav"><span>⌂<br>Visão</span><span>▤<br>Docs</span><span>R$<br>OJI</span><span>⋯<br>Mais</span></div><div class="layout-note">Prévia demonstrativa · sem conexão com dados reais</div>
 </section>
-<section class="layout layout2" aria-label="Layout 2: Financeiro">
- <div class="topline"><div class="brand"><span class="brand-mark">N</span><span class="brand-name">NOVATRANS <span style="font-weight:500;color:#89919a">| Financeiro</span></span></div><div class="header-actions"><span class="pill">Sincronizado há 2 min</span><span class="round">AF</span></div></div>
- <div class="subnav"><span>Visão geral</span><span>Documentos</span><span>Pagamentos OJI</span><span>Fretes</span><span>Relatórios</span></div>
- <div class="content">
-  <div class="page-head"><div><h1>Financeiro</h1><div class="subtitle">Acompanhe valores, prazos e recebimentos</div></div><div class="period">Novembro 2026⌄</div></div>
-  <div class="kpis"><article class="kpi"><div class="kpi-label">Total faturado</div><div class="kpi-val">R$ 58.400</div><div class="kpi-note">647 documentos</div></article><article class="kpi"><div class="kpi-label">Recebido no período</div><div class="kpi-val positive">R$ 49.200</div><div class="kpi-note">84,2% do total</div></article><article class="kpi"><div class="kpi-label">Em aberto</div><div class="kpi-val">R$ 9.200</div><div class="kpi-note">12 documentos</div></article><article class="kpi"><div class="kpi-label">Vencido</div><div class="kpi-val negative">R$ 3.600</div><div class="kpi-note">4 documentos</div></article></div>
-  <div class="grid-main"><article class="panel"><div class="panel-head"><div><h2>Fluxo mensal</h2><span class="small">Comparativo entre faturado e recebido</span></div><span class="pill">6 meses</span></div><div class="chart"><div class="bar-group"><i class="bar" style="height:58%"></i><i class="bar alt" style="height:50%"></i></div><div class="bar-group"><i class="bar" style="height:75%"></i><i class="bar alt" style="height:66%"></i></div><div class="bar-group"><i class="bar" style="height:62%"></i><i class="bar alt" style="height:57%"></i></div><div class="bar-group"><i class="bar" style="height:88%"></i><i class="bar alt" style="height:74%"></i></div><div class="bar-group"><i class="bar" style="height:80%"></i><i class="bar alt" style="height:75%"></i></div><div class="bar-group"><i class="bar" style="height:95%"></i><i class="bar alt" style="height:80%"></i></div></div><div class="months"><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span></div><div class="legend"><span><i class="dot"></i>Faturado</span><span><i class="dot gray"></i>Recebido</span></div></article><article class="panel"><div class="panel-head"><h2>Resumo do período</h2><span class="status">Atenção</span></div><div class="mini-stat"><div><span class="small">Em aberto</span><b>R$ 9.200</b></div><div><span class="small">Vencido</span><b style="color:#ba5148">R$ 3.600</b></div><div><span class="small">A vencer</span><b>R$ 5.600</b></div><div><span class="small">Recebimento</span><b>84,2%</b></div></div><div class="actions"><button class="action primary">Ver documentos vencidos</button><button class="action">Exportar relatório</button></div></article></div>
-  <div class="grid-bottom"><article class="panel"><div class="panel-head"><h2>Próximos vencimentos</h2><span class="small">Dezembro 2026</span></div><div class="activity"><div class="row"><span>10/12 · 4 documentos</span><strong>R$ 2.400</strong></div><div class="row"><span>20/12 · 3 documentos</span><strong>R$ 1.850</strong></div><div class="row"><span>30/12 · 2 documentos</span><strong>R$ 1.350</strong></div></div></article><article class="panel"><div class="panel-head"><h2>Distribuição por tipo</h2><span class="small">Total do período</span></div><div class="vehicle"><span style="width:75px">CT-e</span><span class="vehicle-line"><i style="width:72%"></i></span><strong>R$ 42.100</strong></div><div class="vehicle"><span style="width:75px">NFS-e</span><span class="vehicle-line"><i style="width:28%"></i></span><strong>R$ 16.300</strong></div></article></div>
- </div><div class="mobile-tabs"><span>⌂<br>Início</span><span>▤<br>Docs</span><span>R$<br>OJI</span><span>⋯<br>Mais</span></div><div class="footnote">Dados demonstrativos · Os valores reais serão carregados do Supabase ao implementar</div>
+<section class="concept two ledger" aria-label="Mapa de caixa">
+ <div class="top"><div class="brand"><i>N</i>NOVATRANS</div><nav class="ledger-nav">RESUMO　 DOCUMENTOS　 RECEBIMENTOS　 RELATÓRIOS</nav><span class="badge">PRÉVIA</span></div>
+ <div class="ledger-main"><div class="ledger-head"><div><span class="kicker">MAPA DE CAIXA　/　NOVEMBRO 2026</span><h1>Dinheiro em movimento.<br><em>Sem ruído.</em></h1><span class="sub">Uma leitura objetiva do que entrou, vence e exige ação.</span></div><button class="period">Período mensal　⌄</button></div>
+ <div class="ledger-total"><div><span class="kicker">FATURAMENTO</span><strong>R$ 58.400</strong><span class="green sub">+8,4% em relação ao mês anterior</span></div><div><div class="ledger-bars"><i style="height:45%"></i><i style="height:56%"></i><i style="height:50%"></i><i style="height:68%"></i><i style="height:63%"></i><i style="height:88%"></i></div><div class="months">Jun　 Jul　 Ago　 Set　 Out　 Nov</div></div></div>
+ <div class="ledger-kpis"><div><span class="kicker">RECEBIDO</span><b class="green">R$ 49.200</b><span class="sub">84,2% do faturado</span></div><div><span class="kicker">EM ABERTO</span><b>R$ 9.200</b><span class="sub">12 documentos</span></div><div><span class="kicker">VENCIDO</span><b class="red">R$ 3.600</b><span class="sub">4 documentos</span></div></div>
+ <div class="ledger-lower"><section><h2>Calendário de recebimento</h2><div class="row"><span>10 dez　·　4 documentos</span><b>R$ 2.400</b></div><div class="row"><span>20 dez　·　3 documentos</span><b>R$ 1.850</b></div><div class="row"><span>30 dez　·　2 documentos</span><b>R$ 1.350</b></div></section><section><h2>Faturamento por operação</h2><div class="row"><span>Carreta　50%</span><b>R$ 29.200</b></div><div class="row"><span>Truck　35%</span><b>R$ 20.440</b></div><div class="row"><span>Pick-up　15%</span><b>R$ 8.760</b></div></section></div></div><div class="mobile-nav"><span>Resumo</span><span>Docs</span><span>Caixa</span><span>Mais</span></div><div class="layout-note">Prévia demonstrativa · sem conexão com dados reais</div>
 </section>
-<section class="layout layout3" aria-label="Layout 3: Operação">
- <div class="topline"><div class="brand"><span class="brand-mark">N</span><span class="brand-name">NOVATRANS</span></div><div class="header-actions"><span class="demo-tag">Painel operacional</span><span class="round">AF</span></div></div>
- <div class="shell">
-  <nav class="nav" aria-label="Navegação compacta"><span class="nav-label">MENU</span><div class="nav-item active" title="Visão geral"><span class="nav-icon">⌂</span><span class="nav-text">Visão geral</span></div><div class="nav-item" title="Documentos"><span class="nav-icon">▤</span><span class="nav-text">Documentos</span></div><div class="nav-item" title="Pagamentos OJI"><span class="nav-icon">R$</span><span class="nav-text">Pagamentos OJI</span></div><div class="nav-item" title="Operação"><span class="nav-icon">⇄</span><span class="nav-text">Operação</span></div><div class="nav-item" title="Relatórios"><span class="nav-icon">▦</span><span class="nav-text">Relatórios</span></div></nav>
-  <div class="content">
-   <div class="page-head"><div><h1>Bom dia, André</h1><div class="subtitle">Resumo da operação Novatrans</div></div><div class="period">Atualizado agora</div></div>
-   <div class="kpis"><article class="kpi"><div class="kpi-label">Faturado no mês</div><div class="kpi-val">R$ 58.400</div><div class="kpi-note">+8,4% em relação ao mês anterior</div></article><article class="kpi"><div class="kpi-label">A receber</div><div class="kpi-val">R$ 9.200</div><div class="kpi-note">12 documentos em aberto</div></article><article class="kpi"><div class="kpi-label">Vencidos</div><div class="kpi-val negative">R$ 3.600</div><div class="kpi-note">4 precisam de atenção</div></article><article class="kpi"><div class="kpi-label">Veículos ativos</div><div class="kpi-val">3</div><div class="kpi-note">Pick-up · Truck · Carreta</div></article></div>
-   <div class="focus"><article class="focus-main"><div class="focus-title">RECEBIMENTOS DA SEMANA</div><div class="focus-number">R$ 5.600</div><div class="subtitle">Previsão para os próximos vencimentos</div><div class="week"><div class="day">SEG<b>07</b></div><div class="day">TER<b>08</b></div><div class="day marked">QUA<b>10</b></div><div class="day">QUI<b>11</b></div><div class="day">SEX<b>12</b></div><div class="day">SÁB<b>13</b></div><div class="day">DOM<b>14</b></div></div><span class="status">3 vencimentos nesta semana</span></article><article class="focus-alert"><div class="panel-head"><h2>Pontos de atenção</h2><span class="status">4 itens</span></div><div class="row"><span>Documentos vencidos</span><strong>4</strong></div><div class="row"><span>Pagamentos pendentes</span><strong>3</strong></div><div class="row"><span>Veículos sem classificação</span><strong>1</strong></div></article></div>
-   <div class="grid-bottom"><article class="panel"><div class="panel-head"><h2>Atividade recente</h2><span class="small">Últimos registros</span></div><div class="row"><span>CT-e 90001 · OJI Papéis</span><span class="status green">Pago</span></div><div class="row"><span>CT-e 90002 · OJI Papéis</span><span class="status">A vencer</span></div><div class="row"><span>Pagamento OJI · 10/11</span><strong>R$ 37,50</strong></div><div class="row"><span>Conciliação pendente</span><strong>2 itens</strong></div></article><article class="panel"><div class="panel-head"><h2>Acesso rápido</h2><span class="small">Atalhos</span></div><div class="actions"><button class="action primary">Importar documentos</button><button class="action">Documentos fiscais</button><button class="action">Fretes</button><button class="action">Piso ANTT</button></div><div class="row"><span>Sincronização</span><span class="status green">Atualizada</span></div></article></div>
-  </div>
- </div><div class="mobile-tabs"><span>⌂<br>Início</span><span>▤<br>Docs</span><span>R$<br>OJI</span><span>⋯<br>Mais</span></div><div class="footnote">Dados demonstrativos · Os valores reais serão carregados do Supabase ao implementar</div>
+<section class="concept three tower" aria-label="Torre de controle operacional">
+ <div class="top"><div class="brand"><i>N</i>NOVATRANS <span class="muted">· OPERAÇÃO</span></div><div class="tower-search">⌕　Buscar CT-e, NFS-e, cliente ou placa</div><span class="badge">PRÉVIA DEMONSTRATIVA</span></div>
+ <div class="tower-main"><div class="tower-head"><div><h1>Central de pendências</h1><span class="sub">Acompanhe recebimentos e resolva o que está parado.</span></div><button class="period">Semana · 07 a 14 dez　⌄</button></div>
+ <div class="tower-kpis"><div><label>A RECEBER ESTA SEMANA</label><b>R$ 5.600</b><span class="sub">9 vencimentos</span></div><div><label>VENCIDO</label><b class="red">R$ 3.600</b><span class="sub">4 documentos</span></div><div><label>PAGAMENTOS OJI</label><b>R$ 18.250</b><span class="sub">5 lançamentos</span></div><div><label>FATURADO NO MÊS</label><b>R$ 58.400</b><span class="sub">+8,4% no período</span></div></div>
+ <div class="tower-middle"><article class="panel"><h2>Agenda de vencimentos</h2><span class="sub">Dezembro 2026</span><div class="calendar"><div class="day">SEG<b>07</b></div><div class="day">TER<b>08</b></div><div class="day active">QUA<b>10</b><small>4 documentos</small></div><div class="day">QUI<b>11</b></div><div class="day">SEX<b>12</b></div><div class="day">SÁB<b>13</b></div><div class="day">DOM<b>14</b></div></div><div class="row"><span>10/12 · próximo recebimento</span><b>R$ 2.400</b></div><div class="row"><span>20/12 · depois</span><b>R$ 1.850</b></div></article><article class="panel alert"><h2>Precisa de ação</h2><div class="row"><span>Documentos vencidos</span><b>4 · R$ 3.600</b></div><div class="row"><span>Pagamentos para conciliar</span><b>3 itens</b></div><div class="row"><span>Documentos sem placa</span><b>1 item</b></div><button class="action">Revisar fila prioritária　→</button></article></div>
+ <article class="panel"><h2>Últimas movimentações</h2><div class="feed"><b>CT-e 90001 · OJI Papéis</b><span>Recebido · 28 nov</span><strong>R$ 2.450</strong></div><div class="feed"><b>CT-e 90002 · OJI Papéis</b><span>Vence · 10 dez</span><strong>R$ 1.200</strong></div><div class="feed"><b>Pagamento OJI · parcela 4</b><span>Lançado · 27 nov</span><strong>R$ 560</strong></div></article></div><div class="mobile-nav"><span>⌂<br>Início</span><span>◷<br>Agenda</span><span>▤<br>Docs</span><span>⋯<br>Mais</span></div><div class="layout-note">Prévia demonstrativa · sem conexão com dados reais</div>
 </section>
-</main>
-<p class="note">Esta é uma prévia visual com valores fictícios. As três alternativas podem ser vistas no desktop e em uma simulação mobile. Nenhuma delas altera os dados ou o layout atual do Novatrans.</p>
-<script>
+</main><script>
 const stage=document.getElementById("stage");
-document.querySelectorAll("[data-pick-layout]").forEach(button=>button.addEventListener("click",()=>{stage.dataset.layout=button.dataset.pickLayout;document.querySelectorAll("[data-pick-layout]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));}));
-document.querySelectorAll("[data-pick-view]").forEach(button=>button.addEventListener("click",()=>{const view=button.dataset.pickView;stage.classList.toggle("mobile",view==="mobile");stage.dataset.view=view;document.querySelectorAll("[data-pick-view]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));}));
-</script>
-</body>
-</html>
+document.querySelectorAll("[data-design]").forEach(b=>b.addEventListener("click",()=>{stage.dataset.design=b.dataset.design;document.querySelectorAll(".tools [data-design]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{stage.classList.toggle("mobile",b.dataset.view==="mobile");document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+</script></body></html>
