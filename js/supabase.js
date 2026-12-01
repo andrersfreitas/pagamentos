@@ -7,6 +7,9 @@ var _sbOnline = false;
 var _lastSyncHash = null;
 var _dadosConfirmados = false;
 var _sbAccessToken = null;
+// Cache financeiro exclusivamente em memória nesta versão.
+var _cacheFinanceiro = null;
+var cacheFinanceiro = {getItem:function(){return _cacheFinanceiro;},setItem:function(k,v){_cacheFinanceiro=v;},removeItem:function(){_cacheFinanceiro=null;}};
 var _syncEmCurso = false;
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
@@ -129,7 +132,7 @@ function autoSave(){
   // suspeitosamente menores que o \u00faltimo cache confi\u00e1vel (ex: caiu a zero,
   // ou caiu mais da metade), interrompe ANTES de sobrescrever o cache local
   // e ANTES de sincronizar \u2014 evita repetir a perda de dados dos Pagamentos Oji.
-  var cacheAnteriorRaw = localStorage.getItem(LS_KEY);
+  var cacheAnteriorRaw = cacheFinanceiro.getItem(LS_KEY);
   var cacheAnterior = null;
   try{ if(cacheAnteriorRaw) cacheAnterior = JSON.parse(cacheAnteriorRaw); }catch(e){}
   if(cacheAnterior){
@@ -147,7 +150,7 @@ function autoSave(){
 
   // Sempre salvar no localStorage como fallback
   try{
-    localStorage.setItem(LS_KEY, JSON.stringify({
+    cacheFinanceiro.setItem(LS_KEY, JSON.stringify({
       ts: new Date().toISOString(),
       CONS: CONS, PAG_OJI: PAG_OJI, VEICS: VEICS, MC: MC, MO: MO
     }));
@@ -254,7 +257,7 @@ function sincronizarSupabase(){
     var el=document.getElementById('topbar-count');
     if(el) el.textContent=consAtivos().length+' documentos';
     // Persistir os ids atribuídos aos registros novos também no cache local
-    try{ localStorage.setItem(LS_KEY, JSON.stringify({
+    try{ cacheFinanceiro.setItem(LS_KEY, JSON.stringify({
       ts:new Date().toISOString(), CONS:CONS, PAG_OJI:PAG_OJI, VEICS:VEICS, MC:MC, MO:MO
     })); }catch(e){}
   })
@@ -296,7 +299,7 @@ function carregarDados(){
         // exclusão real. Cobre tanto o Consolidado (CONS) quanto os
         // Pagamentos Oji (PAG_OJI).
         try{
-          var cacheRaw = localStorage.getItem(LS_KEY);
+          var cacheRaw = cacheFinanceiro.getItem(LS_KEY);
           if(cacheRaw){
             var cachePayload = JSON.parse(cacheRaw);
             var avisos = [];
@@ -387,7 +390,7 @@ function carregarDados(){
         MO.sort().reverse();
 
         // Salvar no localStorage como cache
-        try{ localStorage.setItem(LS_KEY, JSON.stringify({
+        try{ cacheFinanceiro.setItem(LS_KEY, JSON.stringify({
           ts:new Date().toISOString(), CONS:CONS, PAG_OJI:PAG_OJI, VEICS:VEICS, MC:MC, MO:MO
         })); }catch(e){}
 
@@ -409,7 +412,7 @@ function carregarDados(){
 
 function restaurarDoLocalStorage(){
   try{
-    var raw = localStorage.getItem(LS_KEY);
+    var raw = cacheFinanceiro.getItem(LS_KEY);
     if(!raw) return false;
     var payload = JSON.parse(raw);
     if(!payload||!payload.CONS||!payload.PAG_OJI||!payload.ts) return false;
