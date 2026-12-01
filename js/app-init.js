@@ -1,3 +1,4 @@
+function ntEscape(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
 var _cacheOperacional = {data:Object.create(null),getItem:function(k){return this.data[k]||null;},setItem:function(k,v){this.data[k]=v;},removeItem:function(k){delete this.data[k];}};
 // ── LOGIN ──────────────────────────────────────────────────
 var _perfilAtual = '';
@@ -360,7 +361,7 @@ function renderFrete(){
       }
       linhas += '<tr class="frete-row" onclick="toggleResumoRota(\''+r.id+'\')" style="cursor:pointer">'
         +'<td style="max-width:280px">'
-        +'<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+fmtRota(r)+'">'+fmtRota(r)+'</div>'
+        +'<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+ntEscape(fmtRota(r))+'">'+ntEscape(fmtRota(r))+'</div>'
         +'<div style="font-size:11px;margin-top:2px;color:'+(pedagioTxt(r)?'#78716c':'#a8a29e')+'">&#x1F6E3;&#xFE0F; '+(pedagioTxt(r) ? 'Pedágio: '+pedagioTxt(r) : 'Sem pedágio cadastrado')+'</div>'
         +'</td>'
         +celulaVeiculo('pickup')
@@ -409,7 +410,7 @@ function renderFrete(){
 
       cardsHtml += '<div class="frete-card-mobile'+(abertoMobile?' aberto':'')+'">'
         +'<div class="frete-card-mobile-head" onclick="toggleResumoRota(\''+r.id+'\')">'
-        +'<div class="frete-card-mobile-rota">'+fmtRota(r)+'</div>'
+        +'<div class="frete-card-mobile-rota">'+ntEscape(fmtRota(r))+'</div>'
         +'<div class="frete-card-mobile-km">Km '+(r.km||'\u2014')+'<br><span style="color:'+(pedagioTxt(r)?'#78716c':'#a8a29e')+'">'+(pedagioTxt(r) ? 'Ped\u00e1gio '+pedagioTxt(r) : 'Sem ped\u00e1gio') +'</span></div>'
         +'</div>'
         +'<div class="frete-card-mobile-valores">'+valoresMobile+'</div>'
@@ -557,7 +558,8 @@ function salvarRota(){
     return r.json();
   })
   .then(function(resultado){
-    var salvo = Array.isArray(resultado) ? resultado[0] : resultado;
+    if(!Array.isArray(resultado)||resultado.length!==1)throw new Error('Gravação não confirmada');
+    var salvo = resultado[0];
     var item = {id:salvo.id, origem:salvo.origem, destino:salvo.destino, km:salvo.km,
                 pedagio_ida:(salvo.pedagio_ida!=null ? parseFloat(salvo.pedagio_ida) : null),
                 pedagio_volta:(salvo.pedagio_volta!=null ? parseFloat(salvo.pedagio_volta) : null),
@@ -587,7 +589,7 @@ function salvarRota(){
 function excluirRota(id, fecharModal){
   var r = FRETE.find(function(x){return x.id===id;});
   if(!r) return;
-  if(!confirm('Excluir a rota '+fmtRota(r)+'?\n\nEsta a\u00e7\u00e3o n\u00e3o pode ser desfeita.')) return;
+  if(!confirm('Excluir a rota '+ntEscape(fmtRota(r))+'?\n\nEsta a\u00e7\u00e3o n\u00e3o pode ser desfeita.')) return;
 
   var delHeaders = Object.assign({}, sbHeaders(), {'Prefer':'return=minimal'});
   sbFetch('tabela_frete?id=eq.'+id, {method:'DELETE', headers: delHeaders})
@@ -649,7 +651,7 @@ function fmtColeta(v){
   var s = String(v).trim();
   if(s.toLowerCase()==='spot') return 'Spot (negociado)';
   var n = parseFloat(s.replace(',','.'));
-  return isNaN(n) ? s : fR(n);
+  return isNaN(n) ? ntEscape(s) : fR(n);
 }
 
 function renderColetasPainel(){
@@ -682,7 +684,7 @@ function editarColeta(grupo){
   function campo(label, id, valor){
     return '<div style="margin-top:8px">'
       +'<label style="font-size:11px;color:#78716c;display:block;margin-bottom:3px">'+label+' <span style="font-size:10px">(deixe "Spot" se n\u00e3o tiver valor fixo)</span></label>'
-      +'<input type="text" id="'+id+'" value="'+(valor||'')+'" placeholder="Ex: 135,00 ou Spot" '
+      +'<input type="text" id="'+id+'" value="'+ntEscape(valor||'')+'" placeholder="Ex: 135,00 ou Spot" '
       +'style="height:32px;padding:0 8px;border:1px solid #d6d3d1;border-radius:6px;font-size:13px;width:100%;outline:none">'
       +'</div>';
   }
@@ -752,7 +754,7 @@ function imprimirRotasFrete(){
     var metaPartes = ['KM '+(r.km||'\u2014')];
     if(incluirPedagio) metaPartes.push(pedagioTxt(r) || 'Sem ped\u00e1gio cadastrado');
 
-    return '<tr><td><div class="cel-rota">'+fmtRota(r)+'</div><div class="cel-meta">'+metaPartes.join(' &middot; ')+'</div></td>'+celulasHtml+'</tr>';
+    return '<tr><td><div class="cel-rota">'+ntEscape(fmtRota(r))+'</div><div class="cel-meta">'+metaPartes.join(' &middot; ')+'</div></td>'+celulasHtml+'</tr>';
   }).join('');
 
   var html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
