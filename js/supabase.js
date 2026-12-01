@@ -6,6 +6,7 @@ var _autoSaveTimer = null;
 var _sbOnline = false;
 var _lastSyncHash = null;
 var _dadosConfirmados = false;
+var _sbAccessToken = null;
 var _syncEmCurso = false;
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
@@ -23,16 +24,17 @@ function sbHeaders(){
   return {
     'Content-Type': 'application/json',
     'apikey': SB_KEY,
-    'Authorization': 'Bearer ' + SB_KEY,
+    'Authorization': 'Bearer ' + (_sbAccessToken || SB_KEY),
     'Prefer': 'return=minimal'
   };
 }
 
 function sbFetch(path, opts){
   if (SB_URL !== 'https://ctbrbdoryxgvqeyxzjdn.supabase.co') return Promise.reject(new Error('Ambiente de testes: conexão bloqueada'));
-  return Promise.reject(new Error('Ambiente de testes bloqueado até autenticação segura'));
+  if (!_sbAccessToken) return Promise.reject(new Error('Autenticação obrigatória'));
+  if (opts && opts.method && !/^(GET|HEAD)$/i.test(opts.method) && !podeGravar()) return Promise.reject(new Error('Gravação bloqueada'));
 
-  return fetch(SB_URL + '/rest/v1/' + path, Object.assign({headers: sbHeaders()}, opts));
+  return fetch(SB_URL + '/rest/v1/' + path, Object.assign({}, opts, {headers:Object.assign({}, sbHeaders(), opts && opts.headers, {'Authorization':'Bearer '+_sbAccessToken,'apikey':SB_KEY})}));
 }
 
 // Busca TODAS as linhas de uma consulta, paginando com o header Range do
