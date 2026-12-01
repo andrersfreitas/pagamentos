@@ -12,6 +12,7 @@ var _cacheFinanceiro = null;
 var cacheFinanceiro = {getItem:function(){return _cacheFinanceiro;},setItem:function(k,v){_cacheFinanceiro=v;},removeItem:function(){_cacheFinanceiro=null;}};
 var _syncEmCurso = false;
 var _syncPendente = false;
+var _syncPendente = false;
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
 // Sincronização por registro (consolidado/pagamentos_oji): em vez de apagar
