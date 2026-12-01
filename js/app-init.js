@@ -34,6 +34,18 @@ async function sairSessao(){
  }
  }catch(e){}finally{location.reload();}
 }
+async function solicitarRecuperacao(){
+ var email=document.getElementById('login-email').value.trim();
+ var err=document.getElementById('login-err');
+ if(!email){err.textContent='Informe seu e-mail.';err.style.display='block';return;}
+ if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
+ try{
+ var resp=await fetch(SB_URL+'/auth/v1/recover',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email})});
+ if(!resp.ok)throw Error('Falha');
+ err.textContent='Se o endereço estiver cadastrado, você receberá instruções por e-mail.';
+ }catch(e){err.textContent='Não foi possível solicitar a recuperação. Tente novamente.';}
+ err.style.display='block';
+}
 function aplicarPerfil(perfil){
   _perfilAtual = perfil;
   var badge = document.getElementById('perfil-badge');
