@@ -16,12 +16,23 @@ async function fazerLogin(){
  var perfil=session.user && session.user.app_metadata && session.user.app_metadata.novatrans_role;
  if(!session.access_token||!['adm','consulta'].includes(perfil))throw Error('Perfil não autorizado');
  _sbAccessToken=session.access_token; aplicarPerfil(perfil);
- clearTimeout(_sessaoTimer); _sessaoTimer=setTimeout(function(){location.reload();},Math.max(1000,(Number(session.expires_in)||3600)*1000-5000));
+ clearTimeout(_sessaoTimer); _sessaoTimer=setTimeout(function(){sairSessao();},Math.max(1000,(Number(session.expires_in)||3600)*1000-5000));
  inp.value=''; err.style.display='none';
  await _iniciarApp();
  if(!_dadosConfirmados)throw Error('Não foi possível confirmar os dados da nuvem');
  document.getElementById('login-bg').style.display='none';
  }catch(e){_sbAccessToken=null;_dadosConfirmados=false;_sbOnline=false;_perfilAtual='';inp.value='';err.textContent='Acesso indisponível. Confira suas credenciais e conexão.';err.style.display='block';}finally{_loginEmCurso=false;}
+}
+async function sairSessao(){
+ var token=_sbAccessToken;
+ _sbAccessToken=null; _dadosConfirmados=false; _sbOnline=false; _perfilAtual='';
+ clearTimeout(_sessaoTimer);
+ document.getElementById('login-bg').style.display='flex';
+ try{
+ if(token && SB_URL==='https://ctbrbdoryxgvqeyxzjdn.supabase.co'){
+ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(5000)});
+ }
+ }catch(e){}finally{location.reload();}
 }
 function aplicarPerfil(perfil){
   _perfilAtual = perfil;
