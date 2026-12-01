@@ -12,7 +12,6 @@ var _cacheFinanceiro = null;
 var cacheFinanceiro = {getItem:function(){return _cacheFinanceiro;},setItem:function(k,v){_cacheFinanceiro=v;},removeItem:function(){_cacheFinanceiro=null;}};
 var _syncEmCurso = false;
 var _syncPendente = false;
-var _syncPendente = false;
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
 // Sincronização por registro (consolidado/pagamentos_oji): em vez de apagar
@@ -61,6 +60,8 @@ function sbFetchAll(path){
       if(!r.ok && r.status!==206) throw new Error('HTTP '+r.status);
       var contentRange = r.headers.get('content-range') || '';
       var total = parseInt(contentRange.split('/')[1], 10);
+      if(offset===0) buscarPagina.total=total;
+      if(total!==buscarPagina.total)throw new Error('Total mudou durante a paginação');
       return r.json().then(function(rows){
         all = all.concat(rows);
         if(!Array.isArray(rows) || !Number.isFinite(total) || all.length>total || (!rows.length && all.length<total)) throw new Error('Paginação incompleta');
@@ -125,6 +126,7 @@ function marcarAlteracao(){
 
 // ── AUTOSAVE: Supabase + localStorage ──
 function autoSave(){
+  if(_syncEmCurso){_syncPendente=true;return;}
   if(!podeGravar()){ setBadge('Gravação bloqueada: dados não confirmados ou acesso restrito', false); return; }
   CONS.forEach(recalcStatus);
 
@@ -198,8 +200,8 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
     var fingerprint = JSON.stringify(payload);
     if(syncCache[r.id] === fingerprint) return; // nada mudou nesse registro, não reenvia
     reqs.push(
-      sbFetch(nomeTabela+'?id=eq.'+r.id, {method:'PATCH', headers:Object.assign({},sbHeaders(),{'Prefer':'return=minimal'}), body:JSON.stringify(payload)})
-      .then(function(resp){ if(!resp.ok) throw new Error('HTTP '+resp.status); syncCache[r.id] = fingerprint; })
+      sbFetch(nomeTabela+'?id=eq.'+r.id, {method:'PATCH', headers:Object.assign({},sbHeaders(),{'Prefer':'return=representation'}), body:JSON.stringify(payload)})
+      .then(function(resp){ if(!resp.ok) throw new Error('HTTP '+resp.status); return resp.json(); }).then(function(rows){if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==r.id)throw new Error('Alteração não confirmada');syncCache[r.id]=fingerprint;})
     );
   });
 
@@ -217,6 +219,7 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
         .then(function(resp){ if(!resp.ok) throw new Error('HTTP '+resp.status); return resp.json(); })
         .then(function(salvos){
           lote.forEach(function(item, idx){
+            if(!Array.isArray(salvos)||salvos.length!==lote.length||salvos.some(function(s){return !s.id;}))throw new Error('Resposta de inserção incompleta');
             if(salvos[idx]){
               item.id = salvos[idx].id;
               syncCache[item.id] = JSON.stringify(mapParaSupabase(item));
@@ -228,7 +231,8 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
     reqs.push(pInsercao);
   }
 
-  return Promise.all(reqs).then(function(){
+  return Promise.allSettled(reqs).then(function(resultados){
+    if(resultados.some(function(r){return r.status==='rejected';}))throw new Error('Uma ou mais gravações falharam');
     idsCarregados.length = 0;
     itens.forEach(function(r){ if(r.id) idsCarregados.push(r.id); });
   });
@@ -249,11 +253,12 @@ function sincronizarSupabase(){
   setBadge('\u231B Sincronizando...', true);
 
   _syncEmCurso = true;
-  return Promise.all([
+  return Promise.allSettled([
     sincronizarTabela('consolidado', CONS, _consIdsCarregados, _consSyncCache, mapConsParaSupabase),
     sincronizarTabela('pagamentos_oji', PAG_OJI, _pagIdsCarregados, _pagSyncCache, mapPagParaSupabase)
   ])
-  .then(function(){
+  .then(function(resultados){
+    if(resultados.some(function(r){return r.status==='rejected';}))throw new Error('Sincronização incompleta');
     var hora2 = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     setBadge('\u2713 Sincronizado \u00e0s ' + hora2 + ' \u2014 ' + CONS.length + ' docs', true);
     _lastSyncHash = currentHash;
@@ -285,9 +290,9 @@ function carregarDados(){
 
     // Carregar CONS do Supabase (paginado — traz TODOS os registros, mesmo
     // que o projeto tenha um "Max Rows" configurado abaixo do total real)
-    return sbFetchAll('consolidado?select=*&order=em.asc')
+    return sbFetchAll('consolidado?select=*&order=em.asc,id.asc')
     .then(function(cons_data){
-      return sbFetchAll('pagamentos_oji?select=*&order=data.desc')
+      return sbFetchAll('pagamentos_oji?select=*&order=data.desc,id.asc')
       .then(function(pag_data){
         if(!Array.isArray(cons_data) || !Array.isArray(pag_data)){
           throw new Error('Dados inválidos do Supabase');
