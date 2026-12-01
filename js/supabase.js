@@ -379,7 +379,7 @@ function carregarDados(){
         _consIdsCarregados.length = 0;
         _consSyncCache = {};
         CONS.forEach(function(r){
-          if(r.id){ _consIdsCarregados.push(r.id); _consSyncCache[r.id] = JSON.stringify(mapConsParaSupabase(r)); }
+          if(r.id){ _consIdsCarregados.push(r.id); _consSyncCache[r.id] = JSON.stringify(mapConsParaSupabase(cons_data.find(function(x){return x.id===r.id;}))); }
         });
         _pagIdsCarregados.length = 0;
         _pagSyncCache = {};
