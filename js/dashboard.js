@@ -1,6 +1,6 @@
 // ── DASHBOARD (SVG puro, sem dependências externas) ───────
 function renderDashboard(){
-  var data=CONS;
+  var data=CONS.filter(function(r){return !r.cancelado;});
   var hoje=getToday();
 
   var _st=computeConsStats(data);
@@ -43,7 +43,7 @@ function renderDashboard(){
     meses[m].em+=r.val; if(r.pgto)meses[m].pago+=r.val;
   });
   var mKeys=Object.keys(meses).sort();
-  var maxM=Math.max.apply(null,mKeys.map(function(m){return meses[m].em;}))||1;
+  var maxM=Math.max(1,Math.max.apply(null,mKeys.map(function(m){return meses[m].em;})));
   var W=600,H=200,PL=60,PR=10,PT=20,PB=40;
   var bw=Math.max(8,Math.floor((W-PL-PR)/mKeys.length/2-4));
   var gap=Math.floor((W-PL-PR)/mKeys.length);
