@@ -1,7 +1,7 @@
 // ── SUPABASE + LOCALSTORAGE ─────────────────────────────
-var SB_URL = 'https://dvhtasursksfniybiiiy.supabase.co';
-var SB_KEY = 'sb_publishable_ExPE_zDxixTTjYe6H4-17Q_6RYCHoYT';
-var LS_KEY = 'pagamentos_nfs_cte_dados';
+var SB_URL = 'https://ctbrbdoryxgvqeyxzjdn.supabase.co';
+var SB_KEY = 'sb_publishable_4Hqrv5VCeT8_SgBAvBiBZA_tj05RdGS';
+var LS_KEY = 'novatrans_v2_testes_dados';
 var _autoSaveTimer = null;
 var _sbOnline = false;
 var _lastSyncHash = null;
@@ -26,6 +26,9 @@ function sbHeaders(){
 }
 
 function sbFetch(path, opts){
+  if (SB_URL !== 'https://ctbrbdoryxgvqeyxzjdn.supabase.co') return Promise.reject(new Error('Ambiente de testes: conexão bloqueada'));
+  return Promise.reject(new Error('Ambiente de testes bloqueado até autenticação segura'));
+
   return fetch(SB_URL + '/rest/v1/' + path, Object.assign({headers: sbHeaders()}, opts));
 }
 
