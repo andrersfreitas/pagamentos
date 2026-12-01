@@ -38,7 +38,8 @@ function renderDashboard(){
   // ── Gráfico mensal ──
   var meses={};
   data.forEach(function(r){
-    var m=r.em?r.em.slice(0,7):'?';
+    var m=r.em?r.em.slice(0,7):'';
+    if(!/^\d{4}-\d{2}$/.test(m))return;
     if(!meses[m])meses[m]={em:0,pago:0};
     meses[m].em+=r.val; if(r.pgto)meses[m].pago+=r.val;
   });
