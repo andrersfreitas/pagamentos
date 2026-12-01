@@ -5,6 +5,9 @@ var LS_KEY = 'novatrans_v2_testes_dados';
 var _autoSaveTimer = null;
 var _sbOnline = false;
 var _lastSyncHash = null;
+var _dadosConfirmados = false;
+var _syncEmCurso = false;
+function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
 // Sincronização por registro (consolidado/pagamentos_oji): em vez de apagar
 // tudo e reinserir a cada autosave, guardamos os ids já conhecidos na nuvem
@@ -53,7 +56,8 @@ function sbFetchAll(path){
       var total = parseInt(contentRange.split('/')[1], 10);
       return r.json().then(function(rows){
         all = all.concat(rows);
-        if(rows.length>0 && !isNaN(total) && all.length<total){
+        if(!Array.isArray(rows) || !Number.isFinite(total) || all.length>total || (!rows.length && all.length<total)) throw new Error('Paginação incompleta');
+        if(rows.length>0 && all.length<total){
           return buscarPagina(offset+rows.length);
         }
         return all;
@@ -114,6 +118,7 @@ function marcarAlteracao(){
 
 // ── AUTOSAVE: Supabase + localStorage ──
 function autoSave(){
+  if(!podeGravar()){ setBadge('Gravação bloqueada: dados não confirmados ou acesso restrito', false); return; }
   CONS.forEach(recalcStatus);
 
   // \u2500\u2500 TRAVA DE SEGURAN\u00c7A CONTRA QUEDA SUSPEITA DE DADOS \u2500\u2500
@@ -169,6 +174,8 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
   itens.forEach(function(r){ if(r.id) idsAtuais[r.id] = true; });
   var idsRemovidos = idsCarregados.filter(function(id){ return !idsAtuais[id]; });
 
+  if(!podeGravar()) return Promise.reject(new Error('Gravação bloqueada'));
+  if(idsRemovidos.length) return Promise.reject(new Error('Exclusão implícita bloqueada'));
   var reqs = [];
 
   idsRemovidos.forEach(function(id){
@@ -221,6 +228,8 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
 }
 
 function sincronizarSupabase(){
+  if(!podeGravar() || _syncEmCurso) return;
+  if(_consIdsCarregados.some(function(id){return !CONS.some(function(r){return r.id===id;});}) || _pagIdsCarregados.some(function(id){return !PAG_OJI.some(function(r){return r.id===id;});})){setBadge('Exclusão implícita bloqueada',false);return;}
   // Evitar sync desnecessário se dados não mudaram — usa o mesmo payload que
   // seria enviado ao Supabase, então qualquer edição de campo (placa, status,
   // data de pagamento, etc.) muda o hash, não só contagem/soma de valores.
@@ -231,7 +240,8 @@ function sincronizarSupabase(){
   }
   setBadge('\u231B Sincronizando...', true);
 
-  Promise.all([
+  _syncEmCurso = true;
+  return Promise.all([
     sincronizarTabela('consolidado', CONS, _consIdsCarregados, _consSyncCache, mapConsParaSupabase),
     sincronizarTabela('pagamentos_oji', PAG_OJI, _pagIdsCarregados, _pagSyncCache, mapPagParaSupabase)
   ])
@@ -248,12 +258,15 @@ function sincronizarSupabase(){
   })
   .catch(function(e){
     console.error('Erro sync Supabase:', e);
-    setBadge('\u26A0 Salvo localmente (erro na nuvem)', false);
-  });
+    _dadosConfirmados=false;
+    setBadge('Erro na nuvem: gravação bloqueada até recarregar',false);
+  }).finally(function(){_syncEmCurso=false;});
 }
 
 // ── CARREGAR DADOS: Supabase → localStorage → HTML ──
 function carregarDados(){
+  _dadosConfirmados=false;
+  clearTimeout(_autoSaveTimer);
   setBadge('\u231B Carregando dados da nuvem...', true);
 
   return testarConexao().then(function(online){
@@ -272,13 +285,7 @@ function carregarDados(){
           throw new Error('Dados inválidos do Supabase');
         }
 
-        // Se banco vazio, usar dados do HTML (primeira vez)
-        if(cons_data.length === 0){
-          setBadge('\u2139 Banco vazio \u2014 carregando dados iniciais...', true);
-          // Sincronizar dados do HTML para o Supabase
-          setTimeout(sincronizarSupabase, 500);
-          return false;
-        }
+        if(!cons_data.length || !pag_data.length) throw new Error('Base de testes inesperadamente vazia');
 
         // ── PROTEÇÃO CONTRA PERDA SILENCIOSA DE DADOS ──
         // Se a nuvem trouxer MENOS documentos/lançamentos que o último cache
@@ -384,6 +391,9 @@ function carregarDados(){
 
         var ts = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
         setBadge('\u2713 '+CONS.length+' docs carregados da nuvem \u00e0s '+ts, true);
+        clearTimeout(_autoSaveTimer);
+        _dadosConfirmados=true;
+        _lastSyncHash=JSON.stringify(CONS.map(mapConsParaSupabase))+'|'+JSON.stringify(PAG_OJI.map(mapPagParaSupabase));
         return true;
       });
     });
