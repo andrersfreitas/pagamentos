@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,5 +18,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
-      - run: python testes/navegador.py
+      - name: Testar interface no Chromium
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM_EXECUTABLE="$(command -v google-chrome)"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python testes/navegador.py
