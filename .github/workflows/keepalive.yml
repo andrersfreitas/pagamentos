@@ -2,7 +2,7 @@ name: Supabase Keepalive
 
 on:
   schedule:
-    - cron: '0 10 */5 * *'  # A cada 5 dias às 10h UTC
+    - cron: '17 10 * * *'  # Diariamente às 10:17 UTC
   workflow_dispatch:         # Permite rodar manualmente
 
 jobs:
