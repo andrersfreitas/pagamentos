@@ -3,6 +3,7 @@ var _cacheOperacional = {data:Object.create(null),getItem:function(k){return thi
 // ── LOGIN ──────────────────────────────────────────────────
 var _perfilAtual = '';
 var _loginEmCurso=false;
+var _recoverEmCurso=false;
 var _sessaoTimer=null;
 async function fazerLogin(){
  var email=document.getElementById('login-email').value.trim(), inp=document.getElementById('login-input'), senha=inp.value;
@@ -48,16 +49,25 @@ async function sairSessao(manual){
 async function solicitarRecuperacao(){
  var email=document.getElementById('login-email').value.trim();
  var err=document.getElementById('login-err');
+ var button=document.getElementById('login-recover');
  if(!email){err.textContent='Informe seu e-mail.';err.style.display='block';return;}
- if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
+ if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co'||_recoverEmCurso)return;
+ _recoverEmCurso=true;
+ button.disabled=true;
  try{
  var retorno=location.origin+location.pathname;
  var resp=await fetch(SB_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(retorno),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email})});
+ if(resp.status===429){
+  err.textContent='Muitas tentativas seguidas. Aguarde antes de pedir outro link e confira sua caixa de entrada.';
+  err.style.display='block';
+  return;
+ }
  if(!resp.ok)throw Error('Falha');
  err.textContent='Se o endereço estiver cadastrado, você receberá instruções por e-mail.';
- }catch(e){err.textContent='Não foi possível solicitar a recuperação. Tente novamente.';}
- err.style.display='block';
+ }catch(e){err.textContent='Não foi possível solicitar a recuperação. Tente novamente mais tarde.';}
+ finally{_recoverEmCurso=false;button.disabled=false;err.style.display='block';}
 }
+
 function aplicarPerfil(perfil){
   var auditBtn=document.getElementById('nt-audit-button');if(auditBtn)auditBtn.hidden=(perfil!=='adm');
   _perfilAtual = perfil;
