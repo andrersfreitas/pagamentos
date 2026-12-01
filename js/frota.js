@@ -1,7 +1,7 @@
 // ── FROTAS ────────────────────────────────────────────────
 function carregarFrotas(){
   if(!_sbOnline){
-    try{ FROTAS = JSON.parse(localStorage.getItem('novatrans_v2_frotas_cache')) || []; }catch(e){ FROTAS=[]; }
+    try{ FROTAS = JSON.parse(_cacheOperacional.getItem('novatrans_v2_frotas_cache')) || []; }catch(e){ FROTAS=[]; }
     renderFrotas();
     return Promise.resolve();
   }
@@ -9,12 +9,12 @@ function carregarFrotas(){
   .then(function(r){ return r.ok ? r.json() : []; })
   .then(function(rows){
     FROTAS = rows;
-    try{ localStorage.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
   })
   .catch(function(e){
     console.warn('Erro ao carregar frotas, usando cache:', e);
-    try{ FROTAS = JSON.parse(localStorage.getItem('novatrans_v2_frotas_cache')) || []; }catch(e2){ FROTAS=[]; }
+    try{ FROTAS = JSON.parse(_cacheOperacional.getItem('novatrans_v2_frotas_cache')) || []; }catch(e2){ FROTAS=[]; }
     renderFrotas();
   });
 }
@@ -66,7 +66,7 @@ function adicionarFrota(){
   var nova = {placa:placa, tipo:tipo, descricao:desc};
   if(!_sbOnline){
     FROTAS.push(nova);
-    try{ localStorage.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
     document.getElementById('frota-placa').value='';
     document.getElementById('frota-tipo').value='';
@@ -82,7 +82,7 @@ function adicionarFrota(){
   .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
   .then(function(){
     FROTAS.push(nova);
-    try{ localStorage.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
     document.getElementById('frota-placa').value='';
     document.getElementById('frota-tipo').value='';
@@ -97,7 +97,7 @@ function removerFrota(placa){
   if(!confirm('Remover a placa '+placa+'?')) return;
   if(!_sbOnline){
     FROTAS = FROTAS.filter(function(f){ return f.placa!==placa; });
-    try{ localStorage.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
     return;
   }
@@ -105,7 +105,7 @@ function removerFrota(placa){
   .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); })
   .then(function(){
     FROTAS = FROTAS.filter(function(f){ return f.placa!==placa; });
-    try{ localStorage.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_frotas_cache', JSON.stringify(FROTAS)); }catch(e){}
     renderFrotas();
   })
   .catch(function(e){ alert('Erro ao remover: '+e.message); });
@@ -119,7 +119,7 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function carregarCoefPiso(){
   if(!_sbOnline){
     try{
-      var cached = localStorage.getItem('novatrans_v2_antt_coef_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_antt_coef_cache');
       if(cached) PISO_COEF = JSON.parse(cached);
     }catch(e){}
     preencherCamposCoefPiso();
@@ -135,7 +135,7 @@ function carregarCoefPiso(){
     rows.forEach(function(r){ daNuvem[r.veiculo] = {cc:parseFloat(r.cc), ccd:parseFloat(r.ccd)}; });
 
     var cacheLocal = {};
-    try{ cacheLocal = JSON.parse(localStorage.getItem('novatrans_v2_antt_coef_cache')) || {}; }catch(e){}
+    try{ cacheLocal = JSON.parse(_cacheOperacional.getItem('novatrans_v2_antt_coef_cache')) || {}; }catch(e){}
 
     // Se algum veículo ainda não está na nuvem (ex: foi salvo antes de a
     // sincronização com o Supabase existir), usa o valor do cache local
@@ -153,7 +153,7 @@ function carregarCoefPiso(){
     });
 
     PISO_COEF = novo;
-    try{ localStorage.setItem('novatrans_v2_antt_coef_cache', JSON.stringify(PISO_COEF)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_antt_coef_cache', JSON.stringify(PISO_COEF)); }catch(e){}
 
     if(faltamNaNuvem.length){
       upsertCoefPisoSupabase(novo).catch(function(e){
@@ -164,7 +164,7 @@ function carregarCoefPiso(){
   .catch(function(e){
     console.warn('Erro ao carregar antt_coeficientes, usando cache:', e);
     try{
-      var cached = localStorage.getItem('novatrans_v2_antt_coef_cache');
+      var cached = _cacheOperacional.getItem('novatrans_v2_antt_coef_cache');
       if(cached) PISO_COEF = JSON.parse(cached);
     }catch(e2){}
   })
@@ -221,7 +221,7 @@ function salvarCoefPiso(){
   upsertCoefPisoSupabase(novo)
   .then(function(){
     PISO_COEF = novo;
-    try{ localStorage.setItem('novatrans_v2_antt_coef_cache', JSON.stringify(PISO_COEF)); }catch(e){}
+    try{ _cacheOperacional.setItem('novatrans_v2_antt_coef_cache', JSON.stringify(PISO_COEF)); }catch(e){}
     msg.className='smsg msg-ok'; msg.style.display='block';
     msg.textContent='Coeficientes salvos. Já disponíveis em qualquer dispositivo.';
   })
