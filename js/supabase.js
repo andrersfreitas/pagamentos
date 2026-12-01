@@ -152,16 +152,6 @@ function autoSave(){
     }
   }
 
-  // Sempre salvar no localStorage como fallback
-  try{
-    cacheFinanceiro.setItem(LS_KEY, JSON.stringify({
-      ts: new Date().toISOString(),
-      CONS: CONS, PAG_OJI: PAG_OJI, VEICS: VEICS, MC: MC, MO: MO
-    }));
-  } catch(e){ console.warn('localStorage cheio:', e); }
-
-  if(!_sbOnline){ setBadge('\u2713 Salvo localmente (offline)', false); return; }
-
   // Sincronizar com Supabase
   sincronizarSupabase();
 }
@@ -266,7 +256,7 @@ function sincronizarSupabase(){
     preparar('consolidado',CONS,_consSyncCache,mapConsParaSupabase);
     preparar('pagamentos_oji',PAG_OJI,_pagSyncCache,mapPagParaSupabase);
     if(!lote.length)return [];
-    return sbFetch('rpc/novatrans_sync',{method:'POST',body:JSON.stringify({changes:lote.map(function(x){return x.change;})})}).then(function(r){if(!r.ok)throw new Error('Lote rejeitado: '+r.status);return r.json();});
+    return sbFetch('rpc/novatrans_sync',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({changes:lote.map(function(x){return x.change;})})}).then(function(r){if(!r.ok)throw new Error('Lote rejeitado: '+r.status);return r.json();});
   }).then(function(rows){
     if(!Array.isArray(rows)||rows.length!==lote.length||rows.some(function(r,i){return !r.id||(lote[i].change.id&&r.id!==lote[i].change.id);}))throw new Error('Resposta incompleta');
     lote.forEach(function(x,i){x.item.id=rows[i].id;x.cache[rows[i].id]=x.fingerprint;});
@@ -286,7 +276,7 @@ function sincronizarSupabase(){
     console.error('Erro sync Supabase:', e);
     _dadosConfirmados=false;
     setBadge('Erro na nuvem: gravação bloqueada até recarregar',false);
-  }).finally(function(){_syncEmCurso=false;var repetir=_syncPendente;_syncPendente=false;if(repetir&&podeGravar())sincronizarSupabase();});
+  }).finally(function(){_syncEmCurso=false;var repetir=_syncPendente;_syncPendente=false;if(repetir&&podeGravar())autoSave();});
 }
 
 // ── CARREGAR DADOS: Supabase → localStorage → HTML ──
@@ -347,22 +337,9 @@ function carregarDados(){
         CONS.length = 0;
         cons_data.forEach(function(r){
           var venc = r.venc;
-          // Corrige vencimentos calculados com o bug do dia 30 em meses curtos
-          // (ex: emissão 21-30/jan → venc deveria ser 28/fev, não 02/mar)
-          if(r.em && venc){
-            var ep=r.em.split('-').map(Number), ed=ep[2];
-            if(ed>20){
-              var nm=ep[1]<12?ep[1]+1:1, ny=ep[1]<12?ep[0]:ep[0]+1;
-              var ultimo=new Date(ny,nm,0).getDate();
-              if(ultimo<30){
-                var esperado=calcVenc(r.em);
-                if(esperado && venc!==esperado) venc=esperado;
-              }
-            }
-          }
           CONS.push(recalcStatus({
             id:r.id, doc:r.doc, tipo:r.tipo, em:r.em, venc:venc,
-            pgto:r.pgto, val:parseFloat(r.val)||0, vei:r.vei||'',
+            pgto:r.pgto, val:r.val===null?null:Number(r.val), vei:r.vei||'',
             cancelado:!!r.cancelado
           }));
         });
@@ -370,7 +347,7 @@ function carregarDados(){
         // Substituir PAG_OJI
         PAG_OJI.length = 0;
         pag_data.forEach(function(r){
-          PAG_OJI.push({id:r.id, doc:r.doc, data:r.data, valor:parseFloat(r.valor)||0});
+          PAG_OJI.push({id:r.id, doc:r.doc, data:r.data, valor:r.valor===null?null:Number(r.valor)});
         });
 
         // O que acabou de vir da nuvem já está, por definição, em sincronia —
@@ -384,7 +361,7 @@ function carregarDados(){
         _pagIdsCarregados.length = 0;
         _pagSyncCache = {};
         PAG_OJI.forEach(function(r){
-          if(r.id){ _pagIdsCarregados.push(r.id); _pagSyncCache[r.id] = JSON.stringify(mapPagParaSupabase(r)); }
+          if(r.id){ _pagIdsCarregados.push(r.id); _pagSyncCache[r.id] = JSON.stringify(mapPagParaSupabase(pag_data.find(function(x){return x.id===r.id;}))); }
         });
 
         // Recalcular VEICS e MC
