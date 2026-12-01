@@ -48,6 +48,7 @@ async function solicitarRecuperacao(){
  err.style.display='block';
 }
 function aplicarPerfil(perfil){
+  var auditBtn=document.getElementById('nt-audit-button');if(auditBtn)auditBtn.hidden=(perfil!=='adm');
   _perfilAtual = perfil;
   var badge = document.getElementById('perfil-badge');
   if(perfil === 'adm'){
@@ -827,3 +828,5 @@ function initPiso(){
   if(pf) pf.style.display = isADM ? '' : 'none';
 }
 
+
+async function abrirAuditoria(){if(_perfilAtual!=='adm'||!_sbAccessToken)return;var d=document.getElementById('nt-audit-dialog'),out=document.getElementById('nt-audit-content');out.textContent='Carregando...';if(!d.open)d.showModal();try{var r=await sbFetch('rpc/novatrans_audit_list',{headers:{Prefer:'return=representation'}});if(!r.ok)throw Error('Acesso indisponível');var rows=await r.json();if(!Array.isArray(rows))throw Error('Resposta inválida');out.replaceChildren();if(!rows.length)out.textContent='Nenhuma alteração registrada.';rows.forEach(function(a){var item=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent=new Date(a.ocorrido_em).toLocaleString('pt-BR')+' | '+a.tabela+' | '+a.operacao;p.textContent=JSON.stringify({usuario:a.usuario,perfil:a.perfil,anterior:a.anterior,posterior:a.posterior},null,2);p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';item.append(s,p);out.append(item);});}catch(e){out.textContent='Não foi possível consultar o histórico.';}}
