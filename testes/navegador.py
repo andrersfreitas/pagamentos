@@ -93,6 +93,7 @@ def verify(browser, url, role, width):
     page.locator("#login-email").fill("fixture@example.test")
     page.get_by_role("button", name="Esqueci minha senha").click()
     expect(page.locator("#login-err")).to_contain_text("Muitas tentativas seguidas")
+    expect(page.locator("#login-err")).to_contain_text("configure SMTP próprio")
     page.get_by_role("button", name="Esqueci minha senha").click()
     expect(page.locator("#login-err")).to_contain_text("receberá instruções")
     page.locator("#login-input").fill("incorreta")
