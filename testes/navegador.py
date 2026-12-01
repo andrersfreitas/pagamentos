@@ -146,6 +146,9 @@ def verify(browser, url, role, width):
         assert not changes
     page.get_by_role("button", name="Sair", exact=True).click()
     expect(page.locator("#login-bg")).to_be_visible()
+    page.goto(url+"#error=access_denied&error_code=otp_expired&error_description=expired")
+    expect(page.locator("#login-err")).to_contain_text("expirou ou já foi usado")
+    assert "error_code" not in page.url
     page.goto(url+"#access_token=fixture&type=recovery")
     expect(page.get_by_role("heading", name="Definir nova senha")).to_be_visible()
     assert "access_token" not in page.url
