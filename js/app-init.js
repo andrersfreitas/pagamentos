@@ -1,11 +1,14 @@
 var _cacheOperacional = {data:Object.create(null),getItem:function(k){return this.data[k]||null;},setItem:function(k,v){this.data[k]=v;},removeItem:function(k){delete this.data[k];}};
 // ── LOGIN ──────────────────────────────────────────────────
 var _perfilAtual = '';
+var _loginEmCurso=false;
+var _sessaoTimer=null;
 async function fazerLogin(){
  var email=document.getElementById('login-email').value.trim(), inp=document.getElementById('login-input'), senha=inp.value;
  var err=document.getElementById('login-err');
- if(!email||!senha)return;
+ if(!email||!senha||_loginEmCurso)return;
  if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
+ _loginEmCurso=true;
  try{
  var resp=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha})});
  if(!resp.ok)throw Error('Login não autorizado');
@@ -13,17 +16,19 @@ async function fazerLogin(){
  var perfil=session.user && session.user.app_metadata && session.user.app_metadata.novatrans_role;
  if(!session.access_token||!['adm','consulta'].includes(perfil))throw Error('Perfil não autorizado');
  _sbAccessToken=session.access_token; aplicarPerfil(perfil);
+ clearTimeout(_sessaoTimer); _sessaoTimer=setTimeout(function(){location.reload();},Math.max(1000,(Number(session.expires_in)||3600)*1000-5000));
  inp.value=''; err.style.display='none';
  await _iniciarApp();
  if(!_dadosConfirmados)throw Error('Não foi possível confirmar os dados da nuvem');
  document.getElementById('login-bg').style.display='none';
- }catch(e){_sbAccessToken=null;_dadosConfirmados=false;_sbOnline=false;_perfilAtual='';inp.value='';err.textContent='Acesso indisponível. Confira suas credenciais e conexão.';err.style.display='block';}
+ }catch(e){_sbAccessToken=null;_dadosConfirmados=false;_sbOnline=false;_perfilAtual='';inp.value='';err.textContent='Acesso indisponível. Confira suas credenciais e conexão.';err.style.display='block';}finally{_loginEmCurso=false;}
 }
 function aplicarPerfil(perfil){
   _perfilAtual = perfil;
   var badge = document.getElementById('perfil-badge');
   if(perfil === 'adm'){
     document.body.classList.remove('modo-consulta');
+    document.querySelectorAll('.tab').forEach(function(t){if(t.textContent.indexOf('Importar')>=0)t.style.display='';});
     if(badge){ badge.textContent = '\uD83D\uDD11 ADM'; badge.className='perfil-badge perfil-adm'; badge.style.display=''; }
   } else {
     document.body.classList.add('modo-consulta');
