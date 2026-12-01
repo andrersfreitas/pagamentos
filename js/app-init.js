@@ -96,6 +96,16 @@ window.addEventListener('beforeunload',function(event){
 });
 async function prepararRedefinicao(){
  var p=new URLSearchParams(location.hash.slice(1)), token=p.get('access_token'), tipo=p.get('type');
+ var codigoErro=p.get('error_code');
+ if(codigoErro){
+  history.replaceState(null,'',location.pathname+location.search);
+  if(codigoErro==='otp_expired'){
+   var aviso=document.getElementById('login-err');
+   aviso.textContent='Este link expirou ou já foi usado. Aguarde antes de solicitar outro link.';
+   aviso.style.display='block';
+  }
+  return;
+ }
  if(!token || !['recovery','invite'].includes(tipo))return;
  history.replaceState(null,'',location.pathname+location.search);
  if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
