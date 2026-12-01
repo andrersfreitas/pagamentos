@@ -45,8 +45,8 @@ function renderDashboard(){
   var mKeys=Object.keys(meses).sort();
   var maxM=Math.max(1,Math.max.apply(null,mKeys.map(function(m){return meses[m].em;})));
   var W=600,H=200,PL=60,PR=10,PT=20,PB=40;
-  var bw=Math.max(8,Math.floor((W-PL-PR)/mKeys.length/2-4));
-  var gap=Math.floor((W-PL-PR)/mKeys.length);
+  var bw=Math.max(2,Math.floor((W-PL-PR)/Math.max(1,mKeys.length)/2-4));
+  var gap=Math.floor((W-PL-PR)/Math.max(1,mKeys.length));
   var svgM='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">';
   [0,0.25,0.5,0.75,1].forEach(function(f){
     var y=PT+(H-PT-PB)*(1-f);
@@ -158,7 +158,7 @@ function renderDashboard(){
       var diasR=Math.round((new Date(venc+'T00:00:00')-hoje)/86400000);
       var urgCol=diasR<=7?'#dc2626':diasR<=15?'#d97706':'#2563eb';
       proxHTML+='<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f5f5f4">'
-        +'<span style="font-size:14px;font-weight:600;color:#1c1917">'+fD(venc)+'</span>'
+        +'<span style="font-size:14px;font-weight:600;color:#1c1917">'+fD(venc)+' · '+proxDocs.filter(function(r){return r.venc===venc;}).length+' doc(s)</span>'
         +'<span style="font-size:14px;font-weight:700;color:'+urgCol+';font-variant-numeric:tabular-nums">'+fR(proxPorData[venc])+'</span>'
         +'</div>';
     });
@@ -194,12 +194,12 @@ function renderDashboard(){
   var stCols=['#16a34a','#d97706','#dc2626','#2563eb'];
   var stBg=['#dcfce7','#fef3c7','#fee2e2','#dbeafe'];
   var stLbls=['Pago em dia','C/ atraso','Vencido','A vencer'];
-  var total2=stData.reduce(function(a,b){return a+b;},0)||1;
+  var totalReal=stData.reduce(function(a,b){return a+b;},0),total2=totalReal||1;
   var cx=90,cy=90,ro=75,ri=48;
   var svgS='<svg viewBox="0 0 180 180" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">';
   var ang=-Math.PI/2;
   stData.forEach(function(v,i){
-    var sweep=2*Math.PI*(v/total2);
+    var sweep=Math.min(2*Math.PI-0.000001,2*Math.PI*(v/total2));
     if(sweep===0)return;
     var x1=cx+ro*Math.cos(ang),y1=cy+ro*Math.sin(ang);
     var x2=cx+ro*Math.cos(ang+sweep),y2=cy+ro*Math.sin(ang+sweep);
@@ -212,7 +212,7 @@ function renderDashboard(){
       +'<title>'+stLbls[i]+': '+v+' doc(s) — '+Math.round(v/total2*100)+'%</title></path>';
     ang+=sweep;
   });
-  svgS+='<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1917">'+total2+'</text>';
+  svgS+='<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1917">'+totalReal+'</text>';
   svgS+='<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" font-size="9" fill="#78716c">documentos</text>';
   svgS+='</svg>';
   if(document.getElementById('chart-status')) document.getElementById('chart-status').innerHTML=svgS;
@@ -225,16 +225,16 @@ function renderDashboard(){
   if(document.getElementById('dash-legend')) document.getElementById('dash-legend').innerHTML=leg;
 
   // ── Tabela por tipo de veículo ──
-  var tipoMap={};
+  var tipoMap=Object.create(null);
   FROTAS.forEach(function(f){ tipoMap[f.placa]=f.tipo; });
 
   var mesAtual=hoje.getFullYear()+'-'+(hoje.getMonth()<9?'0':'')+(hoje.getMonth()+1);
   var d1=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
   var mesAnt=d1.getFullYear()+'-'+(d1.getMonth()<9?'0':'')+(d1.getMonth()+1);
 
-  var tipoNomes=['pickup','truck','carreta'];
-  var tipoLabels={pickup:'PICKUP',truck:'TRUCK',carreta:'CARRETA'};
-  var tipoChips={pickup:'background:#ede9fe;color:#5b21b6',truck:'background:#dbeafe;color:#1d4ed8',carreta:'background:#fef3c7;color:#92400e'};
+  var tipoNomes=['pickup','truck','carreta','outros'];
+  var tipoLabels={pickup:'PICKUP',truck:'TRUCK',carreta:'CARRETA',outros:'SEM CLASSIFICAÇÃO'};
+  var tipoChips={pickup:'background:#ede9fe;color:#5b21b6',truck:'background:#dbeafe;color:#1d4ed8',carreta:'background:#fef3c7;color:#92400e',outros:'background:#e5e7eb;color:#374151'};
   var tiposData={};
   tipoNomes.forEach(function(t){ tiposData[t]={val:0,pval:0,cur:0,ant:0,placas:[]}; });
   tiposData['outros']={val:0,pval:0,cur:0,ant:0,placas:[]};
@@ -266,7 +266,7 @@ function renderDashboard(){
     if(!d.val)return;
     totV+=d.val;totP+=d.pval;
     var arec=d.val-d.pval;
-    var placasStr=JSON.stringify(d.placas);
+    var placasStr=JSON.stringify(d.placas).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     tHtml+='<tr style="border-bottom:1px solid #f5f5f4;cursor:pointer" onclick="irParaConsolidado(null,'+placasStr+')" title="Ver '+tipoLabels[t]+' no Consolidado">'
       +'<td style="padding:10px 14px"><span style="display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;'+tipoChips[t]+'">'+tipoLabels[t]+'</span></td>'
       +'<td style="padding:10px 14px;text-align:right;font-variant-numeric:tabular-nums">'+fR(d.val)+'</td>'
@@ -281,6 +281,7 @@ function renderDashboard(){
     +'<td style="padding:10px 14px;text-align:right;color:#dc2626;font-variant-numeric:tabular-nums">'+fR(totV-totP)+'</td>'
     +'</tr></tfoot></table>';
   document.getElementById('dash-tipo-wrap').innerHTML=tHtml;
+  renderFaturamentoPlacas(data,tipoMap);
 
   // ── Faturamento mês atual vs anterior por tipo ──
   var mesLabel=function(m){ var p=m.split('-'); return new Date(p[0],p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); };
@@ -368,3 +369,9 @@ function updateHomeCards(){
 }
 
 
+
+function renderFaturamentoPlacas(data,tipoMap){
+ var el=document.getElementById('dash-placas');if(!el)return;
+ var grupos=Object.create(null);data.forEach(function(r){var p=r.vei||'Sem placa';var g=grupos[p]||(grupos[p]={n:0,val:0,pago:0});g.n++;g.val+=Number(r.val)||0;if(r.pgto)g.pago+=Number(r.val)||0;});
+ el.replaceChildren();var table=document.createElement('table');table.className='v2-placas';var head=table.createTHead().insertRow();['Placa','Tipo','Docs','Emitido','Recebido','A receber'].forEach(function(s){var th=document.createElement('th');th.textContent=s;head.appendChild(th);});var body=table.createTBody();Object.keys(grupos).sort(function(a,b){return grupos[b].val-grupos[a].val;}).forEach(function(p){var g=grupos[p],row=body.insertRow();[p,tipoMap[p]||'Sem classificação',g.n,fR(g.val),fR(g.pago),fR(g.val-g.pago)].forEach(function(v){row.insertCell().textContent=v;});});el.appendChild(table);
+}
