@@ -11,6 +11,7 @@ var _sbAccessToken = null;
 var _cacheFinanceiro = null;
 var cacheFinanceiro = {getItem:function(){return _cacheFinanceiro;},setItem:function(k,v){_cacheFinanceiro=v;},removeItem:function(){_cacheFinanceiro=null;}};
 var _syncEmCurso = false;
+var _syncPendente = false;
 function podeGravar(){ return _dadosConfirmados && _sbOnline && typeof _perfilAtual !== 'undefined' && _perfilAtual === 'adm'; }
 
 // Sincronização por registro (consolidado/pagamentos_oji): em vez de apagar
@@ -233,7 +234,8 @@ function sincronizarTabela(nomeTabela, itens, idsCarregados, syncCache, mapParaS
 }
 
 function sincronizarSupabase(){
-  if(!podeGravar() || _syncEmCurso) return;
+  if(!podeGravar()) return;
+  if(_syncEmCurso){_syncPendente=true;return;}
   if(_consIdsCarregados.some(function(id){return !CONS.some(function(r){return r.id===id;});}) || _pagIdsCarregados.some(function(id){return !PAG_OJI.some(function(r){return r.id===id;});})){setBadge('Exclusão implícita bloqueada',false);return;}
   // Evitar sync desnecessário se dados não mudaram — usa o mesmo payload que
   // seria enviado ao Supabase, então qualquer edição de campo (placa, status,
@@ -265,7 +267,7 @@ function sincronizarSupabase(){
     console.error('Erro sync Supabase:', e);
     _dadosConfirmados=false;
     setBadge('Erro na nuvem: gravação bloqueada até recarregar',false);
-  }).finally(function(){_syncEmCurso=false;});
+  }).finally(function(){_syncEmCurso=false;var repetir=_syncPendente;_syncPendente=false;if(repetir&&podeGravar())sincronizarSupabase();});
 }
 
 // ── CARREGAR DADOS: Supabase → localStorage → HTML ──
@@ -312,15 +314,7 @@ function carregarDados(){
               avisos.push({rotulo:'lan\u00e7amentos (Pagamentos Oji)', nuvem:pag_data.length, cache:qtdCachePag});
             }
             if(avisos.length){
-              var aceitar = confirm(
-                '\u26A0 ATEN\u00c7\u00c3O \u2014 poss\u00edvel perda de dados detectada!\n\n'
-                + avisos.map(function(a){
-                    return 'A nuvem (Supabase) tem ' + a.nuvem + ' ' + a.rotulo + ', mas o \u00faltimo cache salvo neste dispositivo tinha ' + a.cache + '.';
-                  }).join('\n')
-                + '\n\nIsso pode indicar uma falha de sincroniza\u00e7\u00e3o, n\u00e3o uma exclus\u00e3o real.\n\n'
-                + 'Clique OK para usar os dados da NUVEM mesmo assim.\n'
-                + 'Clique CANCELAR para manter os dados locais e N\u00c3O sincronizar agora.'
-              );
+              var aceitar = false;
               if(!aceitar){
                 setBadge('\u26A0 Usando cache local \u2014 nuvem tinha menos registros', false);
                 restaurarDoLocalStorage();
