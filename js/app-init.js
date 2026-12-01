@@ -63,6 +63,36 @@ function aplicarPerfil(perfil){
   }
 }
 
+
+var _recoveryToken=null;
+async function prepararRedefinicao(){
+ var p=new URLSearchParams(location.hash.slice(1)), token=p.get('access_token'), tipo=p.get('type');
+ if(!token || !['recovery','invite'].includes(tipo))return;
+ history.replaceState(null,'',location.pathname+location.search);
+ if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
+ var err=document.getElementById('login-err');
+ try{
+ var response=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+token}});
+ if(!response.ok)throw Error('Link inválido');
+ var user=await response.json();
+ if(!user.app_metadata||!['adm','consulta'].includes(user.app_metadata.novatrans_role))throw Error('Perfil inválido');
+ _recoveryToken=token;
+ var box=document.createElement('form');
+ box.id='redefinir-senha';box.style.cssText='background:var(--nt-surface,#fff);color:#242424;padding:16px;border-radius:10px;max-width:340px';
+ box.innerHTML='<h3>Definir nova senha</h3><label>Nova senha<input id="nova-senha" type="password" autocomplete="new-password" minlength="12" required class="login-input"></label><label>Confirmar senha<input id="confirmar-senha" type="password" autocomplete="new-password" minlength="12" required class="login-input"></label><p id="recovery-msg" role="status"></p><button class="login-btn" type="submit">Salvar senha</button>';
+ var overlay=document.getElementById('login-bg');Array.from(overlay.children).forEach(function(el){el.hidden=true;});overlay.appendChild(box);
+ box.addEventListener('submit',async function(e){
+ e.preventDefault();var a=document.getElementById('nova-senha'),b=document.getElementById('confirmar-senha'),msg=document.getElementById('recovery-msg'),btn=box.querySelector('button');
+ if(a.value!==b.value||a.value.length<12){msg.textContent='Use pelo menos 12 caracteres e confirme a mesma senha.';return;}
+ if(!_recoveryToken||btn.disabled)return;btn.disabled=true;
+ try{var res=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+_recoveryToken,'Content-Type':'application/json'},body:JSON.stringify({password:a.value})});if(!res.ok)throw Error('Falha');
+ var oldToken=_recoveryToken;_recoveryToken=null;a.value='';b.value='';try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+oldToken},signal:AbortSignal.timeout(5000)});}catch(e){}
+ box.remove();Array.from(overlay.children).forEach(function(el){el.hidden=false;});err.textContent='Senha definida. Entre com sua nova senha.';err.style.display='block';
+ }catch(e){msg.textContent='Não foi possível definir a senha. Confira o link ou solicite outro.';btn.disabled=false;}
+ });
+ }catch(e){err.textContent='Link inválido ou expirado. Solicite um novo link.';err.style.display='block';}
+}
+
 function verificarLogin(){ document.getElementById('login-bg').style.display='flex'; return false; }
 
 // ── INIT ──
@@ -135,6 +165,7 @@ function _atualizarBtnsTema(t){
 
 // Carregar dados do Supabase (nuvem) ou localStorage (cache)
 verificarLogin();
+prepararRedefinicao();
 if(document.getElementById('login-bg').style.display === 'none'){
   _iniciarApp();
 }
