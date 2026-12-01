@@ -24,6 +24,7 @@ function renderDashboard(){
     dkpi('','Total emitido',fR(tval),data.length+' documentos')+
     dkpi('ok','Total recebido',fR(pval),(tok+tlate)+' documentos')+
     dkpi('danger','Em atraso',fR(dueVal),tdue+' vencido(s)','irParaConsolidado([\'due\'])')+
+    dkpi('accent','A vencer',fR(aval),topen+' documento(s)','irParaConsolidado([\'open\'])')+
     dkpi('accent','Próx. vencimento',proxNext?fR(proxValTotal):'—',proxLbl,'irParaConsolidado([\'open\'])')+
     dkpi('late','Pago c/ atraso',tlate,'de '+(tok+tlate)+' pagos')+
     dkpi('','% Recebido',tval>0?Math.round(pval/tval*100)+'%':'0%','do volume total');
@@ -44,7 +45,7 @@ function renderDashboard(){
     meses[m].em+=r.val; if(r.pgto)meses[m].pago+=r.val;
   });
   var mKeys=Object.keys(meses).sort();
-  var maxM=Math.max(1,Math.max.apply(null,mKeys.map(function(m){return meses[m].em;})));
+  var maxM=Math.max(1,Math.max.apply(null,mKeys.map(function(m){return Math.max(meses[m].em,meses[m].pago);})));
   var W=600,H=200,PL=60,PR=10,PT=20,PB=40;
   var bw=Math.max(2,Math.floor((W-PL-PR)/Math.max(1,mKeys.length)/2-4));
   var gap=Math.floor((W-PL-PR)/Math.max(1,mKeys.length));
@@ -60,14 +61,16 @@ function renderDashboard(){
     var hPg=(H-PT-PB)*(meses[m].pago/maxM);
     var yEm=PT+(H-PT-PB)-hEm, yPg=PT+(H-PT-PB)-hPg;
     var lblFull=new Date(m.split('-')[0],m.split('-')[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-    svgM+='<rect x="'+(x-bw-2)+'" y="'+yEm+'" width="'+bw+'" height="'+hEm+'" fill="#e0e7ff" stroke="#6366f1" stroke-width="1" rx="2"><title>'+lblFull+'\nEmitido: '+fR(meses[m].em)+'</title></rect>';
+    svgM+='<rect x="'+(x-bw-2)+'" y="'+yEm+'" width="'+bw+'" height="'+hEm+'" fill="#f7e4cf" stroke="#d98428" stroke-width="1" rx="2"><title>'+lblFull+'\nEmitido: '+fR(meses[m].em)+'</title></rect>';
     svgM+='<rect x="'+(x+2)+'" y="'+yPg+'" width="'+bw+'" height="'+hPg+'" fill="#bbf7d0" stroke="#16a34a" stroke-width="1" rx="2"><title>'+lblFull+'\nRecebido: '+fR(meses[m].pago)+'</title></rect>';
     svgM+='<text class="dash-svg-lbl" x="'+x+'" y="'+(H-PB+14)+'" text-anchor="middle" font-size="10" fill="#78716c">'+new Date(m.split('-')[0],m.split('-')[1]-1,1).toLocaleDateString('pt-BR',{month:'short'})+'</text>';
   });
-  svgM+='<rect x="'+PL+'" y="4" width="10" height="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1" rx="2"/><text class="dash-svg-lbl" x="'+(PL+14)+'" y="13" font-size="10" fill="#78716c">Emitido</text>';
+  svgM+='<rect x="'+PL+'" y="4" width="10" height="10" fill="#f7e4cf" stroke="#d98428" stroke-width="1" rx="2"/><text class="dash-svg-lbl" x="'+(PL+14)+'" y="13" font-size="10" fill="#78716c">Emitido</text>';
   svgM+='<rect x="'+(PL+70)+'" y="4" width="10" height="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="1" rx="2"/><text class="dash-svg-lbl" x="'+(PL+84)+'" y="13" font-size="10" fill="#78716c">Recebido</text>';
   svgM+='</svg>';
   document.getElementById('chart-mensal').innerHTML=svgM;
+  var caixa=document.getElementById('dash-caixa-mensal');
+  if(caixa){var fluxo=Object.create(null);data.forEach(function(r){if(r.pgto&&/^\d{4}-\d{2}/.test(r.pgto)){var m=r.pgto.slice(0,7);fluxo[m]=(fluxo[m]||0)+r.val;}});caixa.replaceChildren();Object.keys(fluxo).sort().reverse().slice(0,12).forEach(function(m){var row=document.createElement('div');row.className='nt-caixa-row';var lbl=document.createElement('span');lbl.textContent=m.slice(5)+'/'+m.slice(0,4);var val=document.createElement('strong');val.textContent=fR(fluxo[m]);row.append(lbl,val);caixa.appendChild(row);});if(!caixa.children.length)caixa.textContent='Nenhum recebimento registrado.';}
 
   // ── Aging de recebíveis ──
   var agingFaixas=[
