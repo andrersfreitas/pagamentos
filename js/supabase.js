@@ -253,12 +253,25 @@ function sincronizarSupabase(){
   setBadge('\u231B Sincronizando...', true);
 
   _syncEmCurso = true;
-  return Promise.allSettled([
-    sincronizarTabela('consolidado', CONS, _consIdsCarregados, _consSyncCache, mapConsParaSupabase),
-    sincronizarTabela('pagamentos_oji', PAG_OJI, _pagIdsCarregados, _pagSyncCache, mapPagParaSupabase)
-  ])
-  .then(function(resultados){
-    if(resultados.some(function(r){return r.status==='rejected';}))throw new Error('Sincronização incompleta');
+  var lote=[];
+  function preparar(tabela,itens,cache,map){
+    itens.forEach(function(item){
+      var data=map(item), fingerprint=JSON.stringify(data);
+      if(item.id && cache[item.id]===fingerprint)return;
+      if(item.id && !cache[item.id])throw new Error('Registro sem versão confirmada');
+      lote.push({item:item,cache:cache,fingerprint:fingerprint,change:{table:tabela,id:item.id||null,before:item.id?JSON.parse(cache[item.id]):null,data:data}});
+    });
+  }
+  return Promise.resolve().then(function(){
+    preparar('consolidado',CONS,_consSyncCache,mapConsParaSupabase);
+    preparar('pagamentos_oji',PAG_OJI,_pagSyncCache,mapPagParaSupabase);
+    if(!lote.length)return [];
+    return sbFetch('rpc/novatrans_sync',{method:'POST',body:JSON.stringify({changes:lote.map(function(x){return x.change;})})}).then(function(r){if(!r.ok)throw new Error('Lote rejeitado: '+r.status);return r.json();});
+  }).then(function(rows){
+    if(!Array.isArray(rows)||rows.length!==lote.length||rows.some(function(r,i){return !r.id||(lote[i].change.id&&r.id!==lote[i].change.id);}))throw new Error('Resposta incompleta');
+    lote.forEach(function(x,i){x.item.id=rows[i].id;x.cache[rows[i].id]=x.fingerprint;});
+    _consIdsCarregados=CONS.filter(function(r){return r.id;}).map(function(r){return r.id;});
+    _pagIdsCarregados=PAG_OJI.filter(function(r){return r.id;}).map(function(r){return r.id;});
     var hora2 = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     setBadge('\u2713 Sincronizado \u00e0s ' + hora2 + ' \u2014 ' + CONS.length + ' docs', true);
     _lastSyncHash = currentHash;
