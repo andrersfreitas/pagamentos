@@ -541,19 +541,21 @@ body.modo-consulta .mtab{pointer-events:none}
 [data-theme="dark"] [style*="border-left:4px solid #e7e5e4"]{border-left-color:#44403c!important}
 
 /* V2: identidade Novatrans e adaptação do painel */
-html:not([data-theme="dark"]) body{background:#f1f4f8;color:#14263e}
-.topbar{background:#14263e;color:#fff;border-bottom:0}
-.topbar .logo{background:#446b9b}
-.topbar .topbar-sub{color:#c5d3e5}
-html:not([data-theme="dark"]) body .tabs{background:#fff;border-color:#dce4ee}
-html:not([data-theme="dark"]) body .tab.active{color:#14263e;border-bottom-color:#446b9b}
-html:not([data-theme="dark"]) body .panel{border-color:#dce4ee;border-radius:14px;box-shadow:0 2px 8px #14263e08}
+html:not([data-theme="dark"]) body{background:#f4f4f4;color:#242424}
+.topbar{background:#242424;color:#fff;border-bottom:0}
+.topbar .logo{background:#d98428}
+.topbar .topbar-sub{color:#dedede}
+html:not([data-theme="dark"]) body .tabs{background:#fff;border-color:#e0e0e0}
+html:not([data-theme="dark"]) body .tab.active{color:#242424;border-bottom-color:#d98428}
+html:not([data-theme="dark"]) body .panel{border-color:#e0e0e0;border-radius:14px;box-shadow:0 2px 8px #24242408}
 #page-dashboard .cards{gap:12px}
 #page-dashboard .panel{min-width:0}
 @media(max-width:700px){#page-dashboard>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}#page-dashboard .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#page-dashboard .panel{padding:14px!important}#dash-tipo-wrap{overflow-x:auto}.topbar{padding:0 12px;gap:8px}.tabs{padding:0 8px}.tab{padding:12px 10px}}
 
 /* Navegação V2: lateral no desktop, inferior rolável no celular. */
-@media(min-width:1100px){.tabs{position:fixed;top:64px;bottom:0;left:0;width:220px;display:flex;flex-direction:column;align-items:stretch;overflow:auto;padding:12px;z-index:30;background:#14263e;border:0}.tabs .tab{color:#dce6f3;text-align:left;padding:13px 12px;border-radius:8px;white-space:normal}.tabs .tab.active{background:#446b9b;color:#fff}.main{margin-left:220px;max-width:none;width:calc(100% - 220px)}}
-@media(max-width:700px){.tabs{position:fixed;bottom:0;top:auto;left:0;right:0;z-index:100;display:flex;overflow-x:auto;background:#14263e;padding-bottom:env(safe-area-inset-bottom);border:0}.tabs .tab{color:#dce6f3;flex:0 0 auto;min-height:48px}.tabs .tab.active{background:#446b9b;color:#fff}.main{padding-bottom:90px}}
+@media(min-width:1100px){.tabs{position:fixed;top:64px;bottom:0;left:0;width:220px;display:flex;flex-direction:column;align-items:stretch;overflow:auto;padding:12px;z-index:30;background:#242424;border:0}.tabs .tab{color:#eeeeee;text-align:left;padding:13px 12px;border-radius:8px;white-space:normal}.tabs .tab.active{background:#d98428;color:#fff}.main{margin-left:220px;max-width:none;width:calc(100% - 220px)}}
+@media(max-width:700px){.tabs{position:fixed;bottom:0;top:auto;left:0;right:0;z-index:100;display:flex;overflow-x:auto;background:#242424;padding-bottom:env(safe-area-inset-bottom);border:0}.tabs .tab{color:#eeeeee;flex:0 0 auto;min-height:48px}.tabs .tab.active{background:#d98428;color:#fff}.main{padding-bottom:90px}}
 
-.v2-placas-panel{padding:20px;margin-bottom:16px}.v2-placas-panel h3{font-size:14px;margin:0 0 14px}.v2-table-scroll,#dash-tipo-wrap{overflow-x:auto}.v2-placas{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}.v2-placas th,.v2-placas td{padding:10px 12px;text-align:right;border-bottom:1px solid #94a3b833;font-variant-numeric:tabular-nums}.v2-placas th:first-child,.v2-placas td:first-child,.v2-placas th:nth-child(2),.v2-placas td:nth-child(2){text-align:left}.btn-backup,.login-btn,.tab{transition:background .15s ease}.btn-backup:focus-visible,.login-btn:focus-visible,.tab:focus-visible,button:focus-visible{outline:2px solid #608ed0;outline-offset:2px}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+.v2-placas-panel{padding:20px;margin-bottom:16px}.v2-placas-panel h3{font-size:14px;margin:0 0 14px}.v2-table-scroll,#dash-tipo-wrap{overflow-x:auto}.v2-placas{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}.v2-placas th,.v2-placas td{padding:10px 12px;text-align:right;border-bottom:1px solid #94a3b833;font-variant-numeric:tabular-nums}.v2-placas th:first-child,.v2-placas td:first-child,.v2-placas th:nth-child(2),.v2-placas td:nth-child(2){text-align:left}.btn-backup,.login-btn,.tab{transition:background .15s ease}.btn-backup:focus-visible,.login-btn:focus-visible,.tab:focus-visible,button:focus-visible{outline:2px solid #d98428;outline-offset:2px}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+
+.topbar{border-bottom:3px solid #d98428}.tabs .tab.active{background:#d98428;color:#171717!important}.login-btn{background:#d98428;color:#171717}#tema-toggle{background:transparent;color:#fff;border:1px solid #aaa;border-radius:8px;min-width:40px;min-height:36px;flex-shrink:0;font-size:18px}[data-theme="dark"] .topbar,[data-theme="dark"] .tabs{background:#242424}
