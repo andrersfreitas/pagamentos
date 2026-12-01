@@ -1,9 +1,22 @@
 // ── LOGIN ──────────────────────────────────────────────────
 var _perfilAtual = '';
-function fazerLogin(){
- var email=document.getElementById('login-email').value.trim(), senha=document.getElementById('login-input').value;
+async function fazerLogin(){
+ var email=document.getElementById('login-email').value.trim(), inp=document.getElementById('login-input'), senha=inp.value;
  var err=document.getElementById('login-err');
- err.style.display='block'; err.textContent='Autenticação em preparação. Acesso temporariamente bloqueado.';
+ if(!email||!senha)return;
+ if(SB_URL!=='https://ctbrbdoryxgvqeyxzjdn.supabase.co')return;
+ try{
+ var resp=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha})});
+ if(!resp.ok)throw Error('Login não autorizado');
+ var session=await resp.json();
+ var perfil=session.user && session.user.app_metadata && session.user.app_metadata.novatrans_role;
+ if(!session.access_token||!['adm','consulta'].includes(perfil))throw Error('Perfil não autorizado');
+ _sbAccessToken=session.access_token; aplicarPerfil(perfil);
+ inp.value=''; err.style.display='none';
+ await _iniciarApp();
+ if(!_dadosConfirmados)throw Error('Não foi possível confirmar os dados da nuvem');
+ document.getElementById('login-bg').style.display='none';
+ }catch(e){_sbAccessToken=null;_dadosConfirmados=false;_sbOnline=false;_perfilAtual='';inp.value='';err.textContent='Acesso indisponível. Confira suas credenciais e conexão.';err.style.display='block';}
 }
 function aplicarPerfil(perfil){
   _perfilAtual = perfil;
@@ -38,7 +51,8 @@ function verificarLogin(){ document.getElementById('login-bg').style.display='fl
 // Correção pontual: 10 registros com valor divergente entre CONS e PAG_OJI
 function _iniciarApp(){
   initFilterDropdowns();
-  carregarDados().then(function(){
+  return carregarDados().then(function(){
+    if(!_dadosConfirmados) throw Error('Carga não confirmada');
     if(typeof rebuildConsMesFilter==='function') rebuildConsMesFilter();
     af();
     if(typeof rebuildVeicFilter==='function') rebuildVeicFilter();
@@ -46,7 +60,7 @@ function _iniciarApp(){
     if(typeof rebuildOjiAnoFilter==='function') rebuildOjiAnoFilter();
     afOji();
 
-    carregarFrotas().then(function(){
+    return carregarFrotas().then(function(){
       renderDashboard();
       updateHomeCards();
     });
