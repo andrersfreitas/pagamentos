@@ -48,7 +48,18 @@ function renderConferencia() {
   var data = getToday();
   var hoje = [data.getFullYear(), String(data.getMonth() + 1).padStart(2, '0'),
     String(data.getDate()).padStart(2, '0')].join('-');
-  if (!periodo.value) periodo.value = hoje.slice(0, 7);
+  var selecionado = periodo.value;
+  var meses = Array.from(new Set(CONS.filter(function(doc) {
+    return !doc.cancelado && /^\d{4}-(0[1-9]|1[0-2])-/.test(doc.em || '');
+  }).map(function(doc) { return doc.em.slice(0, 7); }))).sort().reverse();
+  var rotuloMes = new Intl.DateTimeFormat('pt-BR', {month: 'long', year: 'numeric'});
+  periodo.replaceChildren();
+  meses.forEach(function(mes) {
+    periodo.add(new Option(rotuloMes.format(new Date(mes + '-01T12:00:00')), mes));
+  });
+  periodo.disabled = !meses.length;
+  if (!meses.length) periodo.add(new Option('Sem meses com faturamento', ''));
+  periodo.value = meses.includes(selecionado) ? selecionado : (meses[0] || '');
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
   var resumo = resumoConferencia(CONS, periodo.value, hoje);
   var cards = document.getElementById('nt-situacoes');
@@ -64,7 +75,19 @@ function renderConferencia() {
     quantidade.textContent = info.n + (info.n === 1 ? ' lançamento' : ' lançamentos');
     var valor = document.createElement('strong');
     valor.textContent = moeda.format(info.centavos / 100);
-    card.append(titulo, quantidade, valor);
+    var icone = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icone.setAttribute('class', 'nt-status-icone');
+    icone.setAttribute('viewBox', '0 0 24 24');
+    icone.setAttribute('aria-hidden', 'true');
+    var traço = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    traço.setAttribute('d', {
+      ok: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7 12l3 3 7-7',
+      late: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+      due: 'M12 3 2 21h20L12 3zm0 6v5m0 3v1',
+      open: 'M3 5h18v16H3zM3 10h18M7 2v6m10-6v6'
+    }[item[0]]);
+    icone.appendChild(traço);
+    card.append(icone, titulo, quantidade, valor);
     if (item[0] === 'open' && resumo.vencemHoje) {
       var aviso = document.createElement('span');
       aviso.className = 'nt-vence-hoje';
@@ -80,9 +103,15 @@ function renderConferencia() {
   document.getElementById('nt-sem-dados').hidden = resumo.veiculos.length !== 0;
   var linhas = document.getElementById('nt-veiculos-linhas');
   linhas.replaceChildren();
+  var maior = Math.max(0, ...resumo.veiculos.map(function(v) { return v.centavos; }));
   resumo.veiculos.forEach(function(veiculo) {
     var linha = linhas.insertRow();
     [veiculo.placa || 'Sem veículo informado', veiculo.n, moeda.format(veiculo.centavos / 100)]
       .forEach(function(valor) { linha.insertCell().textContent = valor; });
+    var barra = document.createElement('span');
+    barra.className = 'nt-barra-placa';
+    barra.setAttribute('aria-hidden', 'true');
+    barra.style.setProperty('--proporcao', (maior ? Math.max(0, veiculo.centavos) / maior * 100 : 0) + '%');
+    linha.cells[2].appendChild(barra);
   });
 }
