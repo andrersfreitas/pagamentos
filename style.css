@@ -831,3 +831,13 @@ body.modo-consulta #btn-drive{display:none!important}
   .nt-evolucao-expandir.btn{display:flex;width:100%;justify-content:center;margin-top:10px}
 }
 .nt-evolucao header>.nt-veiculos-titulo{border-left:0;padding-left:0}
+
+#nt-app .oji-kpi-pend{position:relative}
+.oji-ver-pendentes{border:0;background:transparent;color:var(--nt-accent);padding:0;margin-top:10px;font-weight:700}
+.oji-ver-pendentes::after{content:"";position:absolute;inset:0;border-radius:14px}
+.oji-ver-pendentes:focus-visible::after{outline:2px solid var(--nt-accent);outline-offset:2px}
+#oji-pendentes{width:min(94vw,820px)}
+#oji-pendentes-tabela{margin:14px 0}
+#oji-pendentes-tabela table{width:100%;white-space:nowrap}
+#oji-pendentes-total{font-weight:750;margin-top:8px}
+#oji-pendentes-aviso{margin-top:8px;color:var(--nt-accent)}

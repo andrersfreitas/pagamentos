@@ -39,10 +39,7 @@ function recalcStatus(r){
   var s=calcSt(r.pgto,r.venc); r.stKey=s.key; r.stLbl=s.lbl; return r;
 }
 
-// Agregacao por data canonica de vencimento — FONTE UNICA dos numeros de
-// pagamento (cards do Pagamentos Oji e tabela "Pagamentos por data"). Nenhuma
-// tela deve refazer essa conta por conta propria: foi a duplicacao dessa logica
-// que fez documentos cancelados continuarem somando no Pendente.
+// Saldo acumulado por data canônica, separado do saldo de cada título vencido.
 function agregarPorVencimento(){
   var hoje=getToday();
   var fatData={},nDocsData={},pagoData={};
@@ -154,4 +151,53 @@ CONS.forEach(recalcStatus);
 function normalizarBuscaFrete(valor) {
   return String(valor || '').normalize('NFD').replace(/\p{M}/gu, '')
     .toLocaleLowerCase('pt-BR').trim().replace(/\s+/g, ' ');
+}
+
+
+function calcularTitulosPendentesOji(documentos, pagamentos, hoje) {
+  var numeros = new Map();
+  var movimentos = new Map();
+  function numero(valor) {
+    return String(valor == null ? '' : valor).trim().replace(/^0+(?=\d)/, '');
+  }
+  function centavos(valor) {
+    var n = Number(valor);
+    return Number.isFinite(n) ? Math.round(n * 100) : 0;
+  }
+  documentos.forEach(function(doc) {
+    var chave = numero(doc.doc);
+    if (chave) numeros.set(chave, (numeros.get(chave) || 0) + 1);
+  });
+  pagamentos.forEach(function(pagamento) {
+    var chave = numero(pagamento.doc);
+    if (!chave || !centavos(pagamento.valor)) return;
+    var movimento = movimentos.get(chave) || {recebido: 0};
+    if (pagamento.data && pagamento.data <= hoje) {
+      movimento.recebido -= centavos(pagamento.valor);
+    }
+    movimentos.set(chave, movimento);
+  });
+
+  var total = 0;
+  var titulos = [];
+  documentos.forEach(function(doc) {
+    if (doc.cancelado || !doc.venc || doc.venc >= hoje) return;
+    var faturado = centavos(doc.val);
+    if (faturado <= 0) return;
+    var chave = numero(doc.doc);
+    var movimento = movimentos.get(chave);
+    var ambiguo = !!movimento && numeros.get(chave) !== 1;
+    var baixado = 0;
+    if (movimento && !ambiguo) baixado = Math.max(0, movimento.recebido);
+    if (!movimento && doc.pgto && doc.pgto <= hoje) baixado = faturado;
+    var saldo = faturado - Math.min(faturado, baixado);
+    if (!saldo) return;
+    total += saldo;
+    titulos.push({doc: doc.doc, tipo: doc.tipo, venc: doc.venc, faturado: faturado,
+      abatido: faturado - saldo, saldo: saldo, ambiguo: ambiguo});
+  });
+  titulos.sort(function(a, b) {
+    return a.venc.localeCompare(b.venc) || String(a.doc).localeCompare(String(b.doc), 'pt-BR', {numeric:true});
+  });
+  return {total: total, titulos: titulos};
 }
