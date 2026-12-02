@@ -330,6 +330,7 @@ function dkpi(cls,lbl,val,sub,oc){
 }
 
 function irParaConsolidado(statusKeys,veicKeys){
+  limparEscopoConferencia();
   // aplica filtros antes de navegar
   ['status','veiculo','tipo','mes'].forEach(function(id){
     document.querySelectorAll('#ms-'+id+' input').forEach(function(c){c.checked=false;});
