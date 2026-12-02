@@ -922,3 +922,9 @@ body.modo-consulta #btn-drive{display:none!important}
   .nt-grafico-eixo{font-size:10px}
   .nt-grafico-meses button{font-size:12px}
 }
+
+/* O Início destaca os títulos que ainda exigem acompanhamento. */
+#page-home .nt-situacoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:701px){
+  #page-home .nt-situacao{min-height:0}
+}

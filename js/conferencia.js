@@ -118,7 +118,8 @@ function renderConferencia(trocouAno) {
   document.getElementById('nt-alerta-ponto').hidden = !(resumo.vencemHoje || resumo.situacoes.due.n);
   document.getElementById('nt-alertas-texto').textContent =
     'No período selecionado: ' + resumo.situacoes.due.n + ' em atraso · ' + resumo.vencemHoje + ' com vencimento hoje.';
-  Object.entries(rotulosConferencia).forEach(function(item) {
+  ['due', 'open'].forEach(function(chave) {
+    var item = [chave, rotulosConferencia[chave]];
     var info = resumo.situacoes[item[0]];
     var card = document.createElement('button');
     card.type = 'button';
