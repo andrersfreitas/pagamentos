@@ -102,7 +102,7 @@ function renderOjiResumoDatas(){
   function saldoFmt(s){return (s<0?'\u2212':'')+fR(Math.abs(s));}
   var html='';
   // Cabe\u00e7alho fixo de colunas
-  html+='<div style="'+G+'padding:7px 16px;background:#f5f5f4;border:1px solid #e7e5e4;border-radius:8px 8px 0 0;margin-bottom:-1px">'
+  html+='<div class="oji-acc-colunas" style="'+G+'padding:7px 16px;background:#f5f5f4;border:1px solid #e7e5e4;border-radius:8px 8px 0 0;margin-bottom:-1px">'
     +'<span style="'+TH+'color:#a8a29e;text-align:left;padding-left:0;padding-right:0">M\u00eas / Data</span>'
     +'<span style="'+TH+'color:#2563eb">Faturado</span>'
     +'<span style="'+TH+'color:#16a34a">Pago</span>'
@@ -133,7 +133,7 @@ function renderOjiResumoDatas(){
       +'<span style="font-size:10px;color:#a8a29e;text-align:right;transition:transform .15s;display:inline-block;transform:'+(open?'rotate(180deg)':'rotate(0deg)')+'">\u25bc</span>'
     +'</div>';
     if(open){
-      html+='<div style="'+G+'padding:5px 16px;background:#f5f5f4;border-top:1px solid #e7e5e4">'
+      html+='<div class="oji-acc-colunas" style="'+G+'padding:5px 16px;background:#f5f5f4;border-top:1px solid #e7e5e4">'
         +'<span style="'+TH+'color:#a8a29e;text-align:left;padding-left:18px;padding-right:0">Data</span>'
         +'<span style="'+TH+'color:#2563eb">Faturado</span>'
         +'<span style="'+TH+'color:#16a34a">Pago</span>'
@@ -158,7 +158,7 @@ function renderOjiResumoDatas(){
           +'<span></span>'
         +'</div>';
       });
-      html+='<div style="'+G+'padding:9px 16px;border-top:1px solid #e7e5e4;background:#fafaf9">'
+      html+='<div class="oji-acc-total" style="'+G+'padding:9px 16px;border-top:1px solid #e7e5e4;background:#fafaf9">'
         +'<span style="font-size:11px;font-weight:700;color:#a8a29e;text-transform:uppercase;letter-spacing:.05em;padding-left:18px">Total do m\u00eas</span>'
         +'<span style="'+TD+'font-weight:700;color:#2563eb">'+fR(mFat)+'</span>'
         +'<span style="'+TD+'font-weight:700;color:#16a34a">'+fR(mPago)+'</span>'
