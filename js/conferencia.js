@@ -111,6 +111,7 @@ function renderConferencia(trocouAno) {
   });
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
   var resumo = resumoConferencia(filtrados, periodoSelecionado, hoje);
+  renderEvolucaoFaturamento(data, clientes.value, moeda);
   var cards = document.getElementById('nt-situacoes');
   cards.replaceChildren();
   document.getElementById('nt-alerta-ponto').hidden = !(resumo.vencemHoje || resumo.situacoes.due.n);
@@ -212,18 +213,6 @@ function statusDocumentoConsulta(doc) {
   return {stKey: chave, stLbl: rotulosConferencia[chave]};
 }
 
-function abrirBuscaNovatrans(veiculo) {
-  limparEscopoConferencia();
-  showTab('consolidado');
-  if (veiculo) {
-    var campo = document.getElementById('ms-veiculo');
-    var botao = campo && campo.previousElementSibling;
-    if (botao) { botao.focus(); botao.click(); }
-  } else {
-    document.getElementById('fD').focus();
-  }
-}
-
 function abrirAlertasNovatrans() {
   renderConferencia();
   document.getElementById('nt-alertas').showModal();
@@ -233,4 +222,86 @@ function abrirContaNovatrans() {
   document.getElementById('nt-conta-perfil').textContent =
     _perfilAtual === 'adm' ? 'Perfil administrador' : 'Perfil de consulta';
   document.getElementById('nt-conta').showModal();
+}
+
+function calcularEvolucaoFaturamento(documentos, frota, data, cliente) {
+  var ano = data.getFullYear();
+  var mes = data.getMonth();
+  var diaLimite = Math.min(data.getDate(), new Date(ano, mes, 0).getDate());
+  var datas = [new Date(ano, mes, 1), new Date(ano, mes - 1, 1)];
+  var periodos = datas.map(function(inicio) {
+    return inicio.getFullYear() + '-' + String(inicio.getMonth() + 1).padStart(2, '0');
+  });
+  var rotulos = new Map([['truck', 'Truck'], ['carreta', 'Carreta'],
+    ['pickup', 'Pick-up'], ['outros', 'Sem classificação']]);
+  function placaNormalizada(placa) {
+    return String(placa || '').toUpperCase().replace(/[\s-]/g, '');
+  }
+  var tiposPorPlaca = new Map();
+  frota.forEach(function(veiculo) {
+    var placa = placaNormalizada(veiculo.placa);
+    if (placa && rotulos.has(veiculo.tipo)) tiposPorPlaca.set(placa, veiculo.tipo);
+  });
+  var totais = [0, 0];
+  var porTipo = new Map();
+  rotulos.forEach(function(_, tipo) { porTipo.set(tipo, [0, 0]); });
+  documentos.forEach(function(doc) {
+    if (doc.cancelado || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(doc.em || '')) return;
+    if (cliente !== 'todos' && clienteConferencia(doc) !== cliente) return;
+    var indice = periodos.indexOf(doc.em.slice(0, 7));
+    if (indice < 0 || Number(doc.em.slice(8)) > diaLimite) return;
+    var tipo = tiposPorPlaca.get(placaNormalizada(doc.vei)) || 'outros';
+    var centavos = Math.round((Number(doc.val) || 0) * 100);
+    porTipo.get(tipo)[indice] += centavos;
+    totais[indice] += centavos;
+  });
+  return {diaLimite: diaLimite, datas: datas, totais: totais,
+    tipos: Array.from(rotulos, function(item) {
+      return {nome: item[1], totais: porTipo.get(item[0])};
+    })};
+}
+
+function renderEvolucaoFaturamento(data, cliente, moeda) {
+  var resultado = calcularEvolucaoFaturamento(CONS, FROTAS, data, cliente);
+  var mesAno = new Intl.DateTimeFormat('pt-BR', {month: 'short', year: 'numeric'});
+  var mesExtenso = new Intl.DateTimeFormat('pt-BR', {month: 'long'});
+  var porcentagem = new Intl.NumberFormat('pt-BR', {
+    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero'
+  });
+  document.getElementById('nt-evolucao-atual').textContent = mesAno.format(resultado.datas[0]);
+  document.getElementById('nt-evolucao-anterior').textContent = mesAno.format(resultado.datas[1]);
+  document.getElementById('nt-evolucao-datas').textContent = resultado.datas.map(function(inicio) {
+    return (resultado.diaLimite === 1 ? 'Dia 1' : '1 a ' + resultado.diaLimite) + ' de ' + mesExtenso.format(inicio);
+  }).join(' × ');
+  function linha(tabela, nome, totais) {
+    var tr = tabela.insertRow();
+    var th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = nome;
+    tr.appendChild(th);
+    totais.forEach(function(valor) { tr.insertCell().textContent = moeda.format(valor / 100); });
+    var tendencia = document.createElement('span');
+    var variacao = totais[0] - totais[1];
+    tendencia.className = 'nt-variacao';
+    if (totais[1] === 0 && totais[0] !== 0) {
+      tendencia.textContent = 'Sem base';
+      tendencia.title = 'Sem faturamento no período anterior';
+    } else {
+      tendencia.textContent = porcentagem.format(totais[1] ? variacao / Math.abs(totais[1]) : 0);
+      if (variacao) tendencia.classList.add(variacao > 0 ? 'nt-variacao-positiva' : 'nt-variacao-negativa');
+    }
+    tr.insertCell().appendChild(tendencia);
+  }
+  var total = document.getElementById('nt-evolucao-total');
+  var tipos = document.getElementById('nt-evolucao-tipos');
+  total.replaceChildren();
+  tipos.replaceChildren();
+  linha(total, 'Total', resultado.totais);
+  resultado.tipos.forEach(function(tipo) { linha(tipos, tipo.nome, tipo.totais); });
+}
+
+function alternarTiposEvolucao(botao) {
+  var aberto = document.getElementById('nt-evolucao-tipos').classList.toggle('nt-evolucao-tipos-abertos');
+  botao.setAttribute('aria-expanded', String(aberto));
+  botao.textContent = aberto ? 'Ocultar tipos de veículo' : 'Ver por tipo de veículo';
 }
