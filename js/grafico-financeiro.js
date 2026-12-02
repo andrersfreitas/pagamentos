@@ -1,9 +1,11 @@
 function seriesFinanceirasMensais(documentos, periodo, data, cliente) {
   var ano = /^\d{4}(?:-|$)/.test(periodo) ? Number(periodo.slice(0, 4)) : data.getFullYear();
-  var mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(periodo) ? Number(periodo.slice(5)) - 1
-    : (ano === data.getFullYear() ? data.getMonth() : 11);
+  var mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(periodo) ? Number(periodo.slice(5)) - 1 : 11;
+  var fimSelecionado = new Date(ano, mes, 1);
+  var ultimoMesFechado = new Date(data.getFullYear(), data.getMonth() - 1, 1);
+  var fim = fimSelecionado < ultimoMesFechado ? fimSelecionado : ultimoMesFechado;
   var series = Array.from({length: 6}, function(_, indice) {
-    var inicio = new Date(ano, mes - 5 + indice, 1);
+    var inicio = new Date(fim.getFullYear(), fim.getMonth() - 5 + indice, 1);
     var chave = inicio.getFullYear() + '-' + String(inicio.getMonth() + 1).padStart(2, '0');
     return {chave: chave, inicio: inicio, faturado: 0, recebido: 0};
   });
@@ -50,7 +52,7 @@ function renderGraficoFinanceiro(documentos, periodo, data, cliente, moeda) {
     style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1
   });
   document.getElementById('nt-grafico-periodo').textContent =
-    mesCompleto.format(meses[0].inicio) + ' a ' + mesCompleto.format(meses[5].inicio);
+    'Meses fechados · ' + mesCompleto.format(meses[0].inicio) + ' a ' + mesCompleto.format(meses[5].inicio);
   svg.replaceChildren();
   eixo.replaceChildren();
   botoes.replaceChildren();
