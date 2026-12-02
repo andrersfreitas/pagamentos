@@ -6,6 +6,8 @@ function showTab(name){
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var pagina = document.getElementById('page-'+name);
   pagina.classList.add('active');
+  toggleNovatransMenu(false);
+  if(name==='home') renderConferencia();
   if(name==='oji') afOji();
   if(name==='dashboard') renderDashboard();
   if(name==='frete') initFrete();

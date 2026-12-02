@@ -103,12 +103,18 @@ def verify(browser, url, role, width):
     page.locator("#login-input").press("Enter")
     expect(page.locator("#login-bg")).to_be_hidden()
     assert page.evaluate("CONS.length") == 2
+    page.locator("#nt-mes").fill("2026-01")
+    expect(page.locator("#nt-situacoes .nt-situacao")).to_have_count(4)
+    if width <= 700:
+        page.get_by_role("button", name="Mais", exact=True).click()
     page.locator(".tab", has_text="Dashboard").click()
     expect(page.locator("#dash-placas")).to_contain_text("ABC1D23")
     assert page.locator(".topbar").evaluate("(bar) => bar.scrollWidth <= bar.clientWidth + 2")
     page.locator("#tema-toggle").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     for tab in ["Pagamentos Oji", "Relatório PDF", "Tabela de Frete", "Piso ANTT"]:
+        if width <= 700 and tab != "Pagamentos Oji":
+            page.get_by_role("button", name="Mais", exact=True).click()
         page.locator(".tab", has_text=tab).click()
         expect(page.locator(".page.active")).to_be_visible()
         if tab == "Relatório PDF":
@@ -128,7 +134,7 @@ def verify(browser, url, role, width):
             page.get_by_role("button", name="Excel", exact=True).click()
         with ZipFile(download.value.path()) as workbook:
             assert "xl/workbook.xml" in workbook.namelist()
-    page.locator(".tab", has_text="Consolidado").click()
+    page.locator(".tab", has_text="CT-e e NFS-e").click()
     if role == "adm":
         page.locator("#nt-audit-button").click()
         expect(page.locator("#nt-audit-content")).to_contain_text("Nenhuma alteração registrada.")

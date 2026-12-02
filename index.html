@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=conferencia">
 
 </head>
 <body>
@@ -77,6 +77,8 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Gerar backup
       </button>
+      <button class="nt-acao-mobile" type="button" onclick="exportarExcel(); toggleMenuAcoesMobile()">Exportar Excel</button>
+      <button class="nt-acao-mobile nt-admin-only" type="button" onclick="backupDrive(); toggleMenuAcoesMobile()">Backup no Drive</button>
     </div>
   </div>
 </div>
@@ -84,62 +86,41 @@
 <!-- Faixa de status detalhado, expande no mobile ao tocar o ícone -->
 <div id="sync-detalhe-mobile" style="display:none;background:#fafaf9;border-bottom:1px solid #e7e5e4;padding:8px 12px;font-size:12px;color:#78716c"></div>
 
-<div class="tabs">
-  <button type="button" class="tab active" onclick="showTab('home')">&#x1F3E0; Home</button>
+<nav class="tabs" aria-label="Navegação principal" id="nt-tabs">
+  <button type="button" class="tab active" onclick="showTab('home')">&#x1F3E0; Início</button>
   <button type="button" class="tab" onclick="showTab('dashboard')">&#x1F4C8; Dashboard</button>
-  <button type="button" class="tab" onclick="showTab('consolidado')">&#x1F4CA; Consolidado</button>
-  <button type="button" class="tab" onclick="showTab('oji')">&#x1F4B0; Pagamentos Oji</button>
+  <button type="button" class="tab" onclick="showTab('consolidado')">&#x1F4CA; CT-e e NFS-e</button>
+  <button type="button" class="tab" onclick="showTab('oji')">&#x1F4B0; Pagamentos OJI</button>
   <button type="button" class="tab" onclick="showTab('pdf')">&#x1F4C4; Relat&#xF3;rio PDF</button>
   <button type="button" class="tab" onclick="showTab('upload')">&#x2B06;&#xFE0F; Importar Dados</button>
   <button type="button" class="tab" onclick="showTab('frete')">&#x1F69A; Tabela de Frete</button>
   <button type="button" class="tab" onclick="showTab('piso')">&#x2696;&#xFE0F; Piso ANTT</button>
-</div>
+  <button type="button" class="nt-more" aria-expanded="false" aria-controls="nt-tabs" onclick="toggleNovatransMenu()">Mais</button>
+</nav>
 
 <div class="main">
 
 <!-- HOME -->
 <div id="page-home" class="page active">
-  <div style="text-align:center;margin-bottom:28px;margin-top:8px">
-    <div style="font-size:20px;font-weight:700;color:#1c1917">Pagamentos NFS-e &amp; CTe</div>
-    <div style="font-size:13px;color:#78716c;margin-top:4px">Selecione uma se&#xE7;&#xE3;o para continuar</div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;max-width:900px;margin:0 auto">
-    <div class="home-card" onclick="showTab('dashboard')">
-      <div class="home-icon" style="background:#ede9fe;color:#7c3aed">&#x1F4C8;</div>
-      <div class="home-label">Dashboard</div>
-      <div class="home-sub" id="home-sub-dashboard">Vis&#xE3;o geral e gr&#xE1;ficos</div>
-    </div>
-    <div class="home-card" onclick="showTab('consolidado')">
-      <div class="home-icon" style="background:#dbeafe;color:#2563eb">&#x1F4CA;</div>
-      <div class="home-label">Consolidado</div>
-      <div class="home-sub" id="home-sub-consolidado">CTe e NFS-e</div>
-    </div>
-    <div class="home-card" onclick="showTab('oji')">
-      <div class="home-icon" style="background:#dcfce7;color:#16a34a">&#x1F4B0;</div>
-      <div class="home-label">Pagamentos Oji</div>
-      <div class="home-sub" id="home-sub-oji">Lan&#xE7;amentos de pagamento</div>
-    </div>
-    <div class="home-card" onclick="showTab('pdf')">
-      <div class="home-icon" style="background:#fef3c7;color:#d97706">&#x1F4C4;</div>
-      <div class="home-label">Relat&#xF3;rio PDF</div>
-      <div class="home-sub" id="home-sub-pdf">Gerar relat&#xF3;rios</div>
-    </div>
-    <div class="home-card" onclick="showTab('upload')">
-      <div class="home-icon" style="background:#fee2e2;color:#dc2626">&#x2B06;&#xFE0F;</div>
-      <div class="home-label">Importar Dados</div>
-      <div class="home-sub" id="home-sub-upload">CSV, XML e manual</div>
-    </div>
-    <div class="home-card" onclick="showTab('frete')">
-      <div class="home-icon" style="background:#e0f2fe;color:#0891b2">&#x1F69A;</div>
-      <div class="home-label">Tabela de Frete</div>
-      <div class="home-sub" id="home-sub-frete">Rotas e tarifas</div>
-    </div>
-    <div class="home-card" onclick="showTab('piso')">
-      <div class="home-icon" style="background:#fef9c3;color:#a16207">&#x2696;&#xFE0F;</div>
-      <div class="home-label">Piso ANTT</div>
-      <div class="home-sub" id="home-sub-piso">Piso m&#xED;nimo de frete</div>
-    </div>
-  </div>
+  <section class="nt-conferencia" aria-labelledby="nt-conferencia-title">
+    <h1 id="nt-conferencia-title">Conferência financeira</h1>
+    <label class="nt-periodo">Mês de faturamento
+      <input id="nt-mes" type="month" onchange="renderConferencia()">
+    </label>
+    <div id="nt-situacoes" class="nt-situacoes"></div>
+    <p id="nt-sem-vencimento" hidden></p>
+    <section class="nt-veiculos" aria-labelledby="nt-veiculos-title">
+      <header>
+        <div><h2 id="nt-veiculos-title">Faturamento por veículo</h2><p>Pela data de faturamento</p></div>
+        <div>Total <strong id="nt-faturado-total"></strong></div>
+      </header>
+      <table>
+        <thead><tr><th scope="col">Veículo</th><th scope="col">Documentos</th><th scope="col">Faturado no mês</th></tr></thead>
+        <tbody id="nt-veiculos-linhas"></tbody>
+      </table>
+      <p id="nt-sem-dados" hidden>Nenhum documento faturado neste mês.</p>
+    </section>
+  </section>
 
   <!-- Seletor de tema -->
   <div style="max-width:900px;margin:24px auto 0;padding:18px 20px;background:#fff;border:1px solid #e7e5e4;border-radius:12px" id="tema-box">
@@ -722,12 +703,13 @@
 </div>
 <script src="js/data.js"></script>
 <script src="js/utils.js"></script>
-<script src="js/ui-core.js"></script>
+<script src="js/ui-core.js?v=conferencia"></script>
+<script src="js/conferencia.js"></script>
 <script src="js/consolidado.js"></script>
 <script src="js/oji.js"></script>
 <script src="js/pdf-relatorios.js"></script>
 <script src="js/import.js"></script>
-<script src="js/dashboard.js"></script>
+<script src="js/dashboard.js?v=conferencia"></script>
 <script src="js/supabase.js"></script>
 <script src="js/export.js"></script>
 <script src="js/app-init.js"></script>
