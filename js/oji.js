@@ -97,7 +97,6 @@ function preencherPendentesOji(pendentes) {
   document.getElementById('oji-pendentes-total').textContent = pendentes.titulos.length
     ? fR(pendentes.total / 100) + ' em aberto · ' + pendentes.titulos.length + ' documento(s)'
     : 'Nenhum documento vencido com saldo em aberto.';
-  document.getElementById('oji-preparar-email').disabled = !pendentes.titulos.length;
   document.getElementById('oji-pendentes-tabela').hidden = !pendentes.titulos.length;
   document.getElementById('oji-pendentes-aviso').hidden = !pendentes.titulos.some(function(titulo) { return titulo.ambiguo; });
   pendentes.titulos.forEach(function(titulo) {

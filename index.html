@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css?v=novatrans7">
+<link rel="stylesheet" href="style.css?v=novatrans6">
 
 </head>
 <body>
@@ -260,8 +260,7 @@
         <input type="text" id="fD" placeholder="Buscar n&#xBA;&#x2026;" oninput="af()">
       </div>
     </div>
-    <div class="nt-email-acoes">
-      <button type="button" class="btn btn-ghost" onclick="prepararEmailDocumentos()">Preparar e-mail dos resultados</button>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
       <button class="btn btn-dark" onclick="gerarPDFConsolidado()">&#x1F5A8; Gerar Relat&#xF3;rio (filtro atual)</button>
     </div>
     <div class="tw">
@@ -310,10 +309,7 @@
         <tbody id="oji-pendentes-linhas"></tbody>
       </table>
     </div>
-    <form method="dialog" class="nt-email-acoes">
-      <button type="button" id="oji-preparar-email" class="btn btn-dark" onclick="prepararEmailPendentes()">Preparar e-mail de cobrança</button>
-      <button type="submit" class="btn btn-ghost">Fechar</button>
-    </form>
+    <form method="dialog"><button type="submit" class="btn btn-ghost">Fechar</button></form>
   </dialog>
   <div class="panel" style="padding:20px;margin-bottom:16px">
     <div style="font-size:13px;font-weight:600;color:#1c1917;margin-bottom:12px">Pagamentos por data</div>
@@ -777,30 +773,12 @@
   <button type="button" class="btn" onclick="document.getElementById('nt-conta').close(); sairSessao(true)">Encerrar sessão</button>
   <form method="dialog"><button type="submit" class="btn">Fechar</button></form>
 </dialog>
-<dialog id="nt-email" class="nt-dialog" aria-labelledby="nt-email-titulo">
-  <h2 id="nt-email-titulo">Preparar e-mail</h2>
-  <form id="nt-email-form" onsubmit="abrirRascunhoEmail(event)">
-    <label for="nt-email-destino">Destinatário (opcional)</label>
-    <input id="nt-email-destino" type="email" autocomplete="off" placeholder="Você também pode preencher no seu e-mail">
-    <label for="nt-email-assunto">Assunto</label>
-    <input id="nt-email-assunto" type="text" required>
-    <label for="nt-email-mensagem">Mensagem</label>
-    <textarea id="nt-email-mensagem" rows="12" required></textarea>
-    <p id="nt-email-aviso" role="status"></p>
-    <div class="nt-email-acoes">
-      <button type="button" class="btn btn-ghost" onclick="document.getElementById('nt-email').close()">Fechar</button>
-      <button type="button" class="btn btn-ghost" onclick="copiarMensagemEmail()">Copiar mensagem</button>
-      <button type="submit" class="btn btn-dark">Abrir no meu e-mail</button>
-    </div>
-  </form>
-</dialog>
 <script src="js/data.js"></script>
 <script src="js/utils.js?v=novatrans6"></script>
 <script src="js/ui-core.js?v=conferencia"></script>
 <script src="js/conferencia.js?v=5"></script>
 <script src="js/consolidado.js?v=novatrans4"></script>
-<script src="js/oji.js?v=novatrans7"></script>
-<script src="js/email.js"></script>
+<script src="js/oji.js?v=novatrans6"></script>
 <script src="js/pdf-relatorios.js?v=novatrans4"></script>
 <script src="js/import.js"></script>
 <script src="js/dashboard.js?v=novatrans4"></script>
