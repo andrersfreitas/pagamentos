@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css?v=2.0.5">
+<link rel="stylesheet" href="style.css?v=2.0.7">
 
 </head>
 <body>
@@ -104,7 +104,7 @@
   <button type="button" class="tab" onclick="showTab('frete')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v13H2zm12 5h4l4 4v4h-8M5 21h2m11 0h2"/></svg><span>Tabela de Frete</span></button>
   <button type="button" class="tab" onclick="showTab('piso')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7 1h14M4 6h16M5 6l-3 8h6zm14 0-3 8h6z"/></svg><span>Piso ANTT</span></button>
   <div class="nt-nav-brand" aria-hidden="true"><span></span>NOVATRANS</div>
-  <small class="nt-versao">v2.0.6 · Homologação</small>
+  <small class="nt-versao">v2.0.7 · Homologação</small>
   <strong class="nt-menu-titulo">Mais</strong>
   <button type="button" class="nt-ferramentas" onclick="event.stopPropagation(); toggleNovatransMenu(false); toggleMenuAcoesMobile()">Ferramentas</button>
   <button type="button" class="nt-tema-menu" onclick="document.getElementById('tema-box').showModal()">Aparência</button>
@@ -118,7 +118,17 @@
 <div id="page-home" class="page active">
   <section class="nt-conferencia" aria-labelledby="nt-conferencia-title">
     <h1 id="nt-conferencia-title">Conferência financeira</h1>
-    <div class="nt-filtros">
+    <div class="nt-filtros-compactos">
+      <div class="nt-filtros-selecao">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5m8-5v5"/></svg>
+        <div><strong id="nt-periodo-atual"></strong><small id="nt-cliente-atual"></small></div>
+      </div>
+      <button type="button" class="btn btn-ghost nt-filtros-botao" aria-expanded="false" aria-controls="nt-filtros-campos" onclick="alternarFiltrosConferencia(this)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+        Filtros
+      </button>
+    </div>
+    <div id="nt-filtros-campos" class="nt-filtros">
     <label class="nt-periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5m8-5v5"/></svg>
       <select id="nt-ano" aria-label="Ano de faturamento" onchange="renderConferencia(true)"></select>
     </label>
@@ -145,11 +155,17 @@
         <svg id="nt-grafico-linhas" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div id="nt-grafico-meses" class="nt-grafico-meses" role="group" aria-label="Ver valores por mês"></div>
       </div>
-      <p id="nt-grafico-valores" class="nt-grafico-valores" role="status"></p>
+      <div class="nt-grafico-valores" role="status" aria-atomic="true">
+        <strong id="nt-grafico-mes-selecionado"></strong>
+        <div class="nt-grafico-totais">
+          <div><span>Faturado</span><strong id="nt-grafico-valor-faturado"></strong></div>
+          <div><span>Recebido</span><strong id="nt-grafico-valor-recebido"></strong></div>
+        </div>
+      </div>
       <p class="nt-grafico-nota">Faturamento pela emissão · Recebimentos pelo pagamento registrado</p>
     </section>
     <details class="nt-veiculos nt-evolucao nt-resumo-retratil">
-      <summary id="nt-evolucao-title">Evolução do faturamento</summary>
+      <summary id="nt-evolucao-title"><span>Evolução do faturamento</span><span class="nt-resumo-chip" id="nt-evolucao-chip"></span></summary>
       <header>
         <div class="nt-veiculos-titulo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>
@@ -166,7 +182,7 @@
       <button type="button" class="btn btn-ghost nt-evolucao-expandir" aria-expanded="false" aria-controls="nt-evolucao-tipos" onclick="alternarTiposEvolucao(this)">Ver por tipo de veículo</button>
     </details>
     <details class="nt-veiculos nt-resumo-retratil">
-      <summary id="nt-veiculos-title">Faturamento por veículo</summary>
+      <summary id="nt-veiculos-title"><span>Faturamento por veículo</span><span class="nt-resumo-chip" id="nt-veiculos-chip"></span></summary>
       <header>
         <div class="nt-veiculos-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg><div><p>Pela data de faturamento</p></div></div>
         <div>Total <strong id="nt-faturado-total"></strong></div>
@@ -784,8 +800,8 @@
 <script src="js/data.js"></script>
 <script src="js/utils.js?v=novatrans5"></script>
 <script src="js/ui-core.js?v=conferencia"></script>
-<script src="js/grafico-financeiro.js?v=2.0.6"></script>
-<script src="js/conferencia.js?v=7"></script>
+<script src="js/grafico-financeiro.js?v=2.0.7"></script>
+<script src="js/conferencia.js?v=8"></script>
 <script src="js/consolidado.js?v=novatrans4"></script>
 <script src="js/oji.js?v=2.0.1"></script>
 <script src="js/pdf-relatorios.js?v=novatrans4"></script>

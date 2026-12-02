@@ -60,6 +60,12 @@ function resumoConferencia(documentos, periodo, hoje) {
     })};
 }
 
+function alternarFiltrosConferencia(botao) {
+  var campos = document.getElementById('nt-filtros-campos');
+  var abertos = campos.classList.toggle('nt-filtros-abertos');
+  botao.setAttribute('aria-expanded', String(abertos));
+}
+
 function renderConferencia(trocouAno) {
   var periodo = document.getElementById('nt-mes');
   if (!periodo) return;
@@ -106,6 +112,8 @@ function renderConferencia(trocouAno) {
   clientes.value = Array.from(clientes.options).some(function(opcao) {
     return opcao.value === clienteSelecionado;
   }) ? clienteSelecionado : 'todos';
+  document.getElementById('nt-periodo-atual').textContent = rotuloPeriodo || 'Sem período disponível';
+  document.getElementById('nt-cliente-atual').textContent = clientes.selectedOptions[0].text;
   var filtrados = registros.filter(function(doc) {
     return clientes.value === 'todos' || clientes.value === clienteConferencia(doc);
   });
@@ -167,6 +175,8 @@ function renderConferencia(trocouAno) {
   semVencimento.hidden = !resumo.semVencimento;
   semVencimento.textContent = 'Documentos sem data de vencimento: ' + resumo.semVencimento;
   document.getElementById('nt-faturado-total').textContent = moeda.format(resumo.total / 100);
+  var placas = resumo.veiculos.filter(function(veiculo) { return !!veiculo.placa; }).length;
+  document.getElementById('nt-veiculos-chip').textContent = placas + (placas === 1 ? ' veículo' : ' veículos');
   document.getElementById('nt-sem-dados').hidden = resumo.veiculos.length !== 0;
   var linhas = document.getElementById('nt-veiculos-linhas');
   linhas.replaceChildren();
@@ -299,6 +309,11 @@ function renderEvolucaoFaturamento(data, cliente, moeda) {
   total.replaceChildren();
   tipos.replaceChildren();
   linha(total, 'Total', resultado.totais);
+  var variacaoTotal = total.querySelector('.nt-variacao');
+  var chip = document.getElementById('nt-evolucao-chip');
+  chip.className = 'nt-resumo-chip ' + variacaoTotal.className;
+  chip.textContent = variacaoTotal.textContent;
+  chip.title = variacaoTotal.title;
   resultado.tipos.forEach(function(tipo) { linha(tipos, tipo.nome, tipo.totais); });
 }
 

@@ -944,3 +944,35 @@ body.modo-consulta #btn-drive{display:none!important}
   }
   html[data-theme="dark"] body #nt-tabs.nt-menu-aberto .nt-versao{color:#adbed1}
 }
+
+/* Início compacto */
+.nt-filtros-compactos{display:none}
+.nt-grafico .nt-grafico-valores{background:none;padding:0;margin:6px 0 9px}
+#nt-grafico-mes-selecionado{display:block;margin-bottom:7px;text-transform:capitalize}
+.nt-grafico-totais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nt-grafico-totais>div{min-width:0;padding:9px;border-radius:9px;background:#fff0e4;border:1px solid #f9dcc5}
+.nt-grafico-totais>div+div{background:#e8f6f2;border-color:#cde8df}
+.nt-grafico-totais span{display:block;font-size:12px;color:var(--nt-muted);margin-bottom:3px}
+.nt-grafico-totais strong{display:block;color:var(--nt-faturado);font-size:clamp(14px,4vw,23px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nt-grafico-totais>div+div strong{color:var(--nt-recebido)}
+[data-theme="dark"] .nt-grafico-totais>div{background:#38281f;border-color:#60412d}
+[data-theme="dark"] .nt-grafico-totais>div+div{background:#113630;border-color:#2c594f}
+.nt-resumo-retratil>summary{list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:44px}
+.nt-resumo-retratil>summary::-webkit-details-marker{display:none}
+.nt-resumo-retratil>summary::after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);flex:none;margin:0 4px}
+.nt-resumo-retratil[open]>summary::after{transform:rotate(225deg)}
+.nt-resumo-chip{margin-left:auto;padding:4px 7px;border-radius:9px;font-size:12px;white-space:nowrap;background:var(--nt-soft);color:var(--nt-ink)}
+@media(max-width:700px){
+  #nt-app #page-home .nt-conferencia h1{margin-bottom:12px}
+  #nt-app #page-home .nt-veiculos{margin-top:12px}
+  #nt-app #page-home .nt-situacao{padding:10px}
+  #nt-app #page-home .nt-filtros-compactos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+  #nt-app #page-home #nt-filtros-campos:not(.nt-filtros-abertos){display:none}
+  .nt-filtros-selecao{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:6px 8px;border:1px solid var(--nt-line);border-radius:8px;background:var(--nt-surface);overflow-wrap:anywhere}
+  .nt-filtros-selecao strong{font-size:13px;text-transform:capitalize}
+  .nt-filtros-selecao small{display:block;font-size:11px;color:var(--nt-muted)}
+  .nt-filtros-compactos svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #nt-app #page-home .nt-filtros-botao[aria-expanded="true"]{background:var(--nt-soft)}
+  .nt-resumo-retratil>summary{font-size:15px}
+  [data-theme="dark"] #page-home :is(.nt-veiculos,.nt-situacao){border-color:var(--nt-line)}
+}
