@@ -703,3 +703,48 @@ body.modo-consulta #btn-drive{display:none!important}
   .nt-status-icone{width:26px;height:26px;padding:4px;margin-right:5px}
   .nt-situacao strong{padding-top:4px}
 }
+
+/* Cabeçalho e filtros do painel */
+.nt-filtros{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.nt-filtros .nt-periodo{margin:0;background:#fff}
+.nt-filtros select{max-width:100%;width:100%}
+.nt-top-menu,.nt-mobile-brand,.nt-top-icons{display:none}
+.nt-top-icons button,.nt-top-menu{position:relative;align-items:center;justify-content:center;color:inherit;background:transparent;border:0;min-width:36px;min-height:38px;padding:6px}
+.nt-top-icons svg,#nt-audit-button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nt-alerta-ponto{position:absolute;top:7px;right:6px;width:8px;height:8px;border-radius:50%;background:#f45b12}
+.nt-dialog{width:min(94vw,420px);padding:22px;border:1px solid #d4dee8;border-radius:14px;color:#101d2c;background:white}
+.nt-dialog::backdrop{background:#10203366}
+.nt-dialog form{margin-top:12px}
+[data-theme="dark"] .nt-dialog,[data-theme="dark"] .nt-filtros .nt-periodo{background:#182434;color:#f2f6fc}
+@media(min-width:1100px){
+  #nt-app .topbar{gap:8px}
+  #nt-app .topbar>div[style="flex:1"],#nt-app .topbar #tema-toggle{display:none}
+  #nt-audit-button{order:0}
+  #btn-restaurar{order:1}
+  #nt-app .topbar button[onclick="exportarExcel()"]{order:2}
+  #btn-backup{order:3}
+  #btn-drive{order:4}
+  #autosave-badge{order:5;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #perfil-badge{order:6}
+  .nt-top-icons{order:7;display:flex;margin-left:auto}
+  #nt-app .topbar .btn-backup{padding-inline:9px}
+}
+@media(max-width:700px){
+  #nt-app .topbar{justify-content:space-between;background:#fff;color:#102033;border-bottom:1px solid #dce1e8}
+  [data-theme="dark"] #nt-app .topbar{background:#102033;color:#fff}
+  #nt-app .topbar-title,#nt-app .nt-sair-topo,#nt-app .topbar>div[style="flex:1"]{display:none}
+  #nt-app .topbar #tema-toggle{min-width:30px;min-height:30px;color:inherit}
+  .nt-top-menu,.nt-top-icons{display:flex}
+  .nt-top-icons button:not([aria-label="Alertas de vencimento"]){display:none}
+  .nt-mobile-brand{display:flex;align-items:center;gap:6px;font-weight:800}
+  .nt-mobile-brand span{width:16px;height:10px;transform:skewX(-30deg);background:linear-gradient(90deg,#ff7419 45%,transparent 45% 58%,#ff7419 58%)}
+  .nt-filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .nt-periodo select{padding-left:31px;font-size:12px}
+}
+@media(max-width:700px){
+  #nt-app .topbar #tema-toggle,#nt-app .topbar #nt-audit-button{display:none}
+  #nt-app #menu-acoes-mobile{position:absolute!important;right:10px;top:12px}
+  #nt-app #menu-acoes-mobile>button{display:none!important}
+  #nt-app .topbar #sync-dot-mobile{position:absolute;left:50px}
+  #nt-app .nt-mobile-brand{margin-inline:auto}
+}

@@ -60,10 +60,33 @@ function renderConferencia() {
   periodo.disabled = !meses.length;
   if (!meses.length) periodo.add(new Option('Sem meses com faturamento', ''));
   periodo.value = meses.includes(selecionado) ? selecionado : (meses[0] || '');
+  var clientes = document.getElementById('nt-cliente');
+  var clienteSelecionado = clientes.value;
+  var registros = CONS.filter(function(doc) {
+    return !doc.cancelado && doc.em && doc.em.slice(0, 7) === periodo.value;
+  });
+  var nomes = Array.from(new Set(registros.map(function(doc) {
+    return String(doc.tomador || '').trim();
+  }).filter(Boolean))).sort(function(a, b) { return a.localeCompare(b, 'pt-BR'); });
+  clientes.replaceChildren(new Option('Todos os clientes', 'todos'));
+  nomes.forEach(function(nome) { clientes.add(new Option(nome, 'cliente:' + nome)); });
+  if (registros.some(function(doc) { return !String(doc.tomador || '').trim(); })) {
+    clientes.add(new Option('Sem cliente informado', 'sem'));
+  }
+  clientes.value = Array.from(clientes.options).some(function(opcao) {
+    return opcao.value === clienteSelecionado;
+  }) ? clienteSelecionado : 'todos';
+  var filtrados = registros.filter(function(doc) {
+    var nome = String(doc.tomador || '').trim();
+    return clientes.value === 'todos' || clientes.value === (nome ? 'cliente:' + nome : 'sem');
+  });
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
-  var resumo = resumoConferencia(CONS, periodo.value, hoje);
+  var resumo = resumoConferencia(filtrados, periodo.value, hoje);
   var cards = document.getElementById('nt-situacoes');
   cards.replaceChildren();
+  document.getElementById('nt-alerta-ponto').hidden = !(resumo.vencemHoje || resumo.situacoes.due.n);
+  document.getElementById('nt-alertas-texto').textContent =
+    'No mês selecionado: ' + resumo.situacoes.due.n + ' em atraso · ' + resumo.vencemHoje + ' com vencimento hoje.';
   [['ok', 'Pago no prazo'], ['late', 'Pago com atraso'], ['due', 'Vencidos'],
     ['open', 'A vencer']].forEach(function(item) {
     var info = resumo.situacoes[item[0]];
@@ -114,4 +137,26 @@ function renderConferencia() {
     barra.style.setProperty('--proporcao', (maior ? Math.max(0, veiculo.centavos) / maior * 100 : 0) + '%');
     linha.cells[2].appendChild(barra);
   });
+}
+
+function abrirBuscaNovatrans(veiculo) {
+  showTab('consolidado');
+  if (veiculo) {
+    var campo = document.getElementById('ms-veiculo');
+    var botao = campo && campo.previousElementSibling;
+    if (botao) { botao.focus(); botao.click(); }
+  } else {
+    document.getElementById('fD').focus();
+  }
+}
+
+function abrirAlertasNovatrans() {
+  renderConferencia();
+  document.getElementById('nt-alertas').showModal();
+}
+
+function abrirContaNovatrans() {
+  document.getElementById('nt-conta-perfil').textContent =
+    _perfilAtual === 'adm' ? 'Perfil administrador' : 'Perfil de consulta';
+  document.getElementById('nt-conta').showModal();
 }

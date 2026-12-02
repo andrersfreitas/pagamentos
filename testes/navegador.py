@@ -31,7 +31,7 @@ def verify(browser, url, role, width):
     page.on("dialog", lambda dialog: dialog.accept())
     documents = [
         dict(id=DOC_ID, doc=90001, tipo="CTe", em="2026-10-02", venc="2026-11-10",
-             pgto=None, val=240.15, vei="ABC1D23", cancelado=False),
+             pgto=None, val=240.15, vei="ABC1D23", tomador="Cliente teste", cancelado=False),
         dict(id="33333333-3333-4333-8333-333333333333", doc=90002, tipo="CTe",
              em="2026-10-02", venc="2026-11-10", pgto=None, val=100, vei=None, cancelado=False),
     ]
@@ -106,13 +106,16 @@ def verify(browser, url, role, width):
     expect(page.locator("#nt-mes")).to_have_value("2026-10")
     expect(page.locator("#nt-veiculos-linhas")).to_contain_text("ABC1D23")
     expect(page.locator("#nt-faturado-total")).to_contain_text("340,15")
+    page.locator("#nt-cliente").select_option("cliente:Cliente teste")
+    expect(page.locator("#nt-faturado-total")).to_contain_text("240,15")
+    page.locator("#nt-cliente").select_option("todos")
     expect(page.locator("#nt-situacoes .nt-situacao")).to_have_count(4)
     if width <= 700:
         page.get_by_role("button", name="Mais", exact=True).click()
     page.locator(".tab", has_text="Dashboard").click()
     expect(page.locator("#dash-placas")).to_contain_text("ABC1D23")
     assert page.locator(".topbar").evaluate("(bar) => bar.scrollWidth <= bar.clientWidth + 2")
-    page.locator("#tema-toggle").click()
+    page.evaluate("setTema('dark')")
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     for tab in ["Pagamentos Oji", "Relatório PDF", "Tabela de Frete", "Piso ANTT"]:
         if width <= 700 and tab != "Pagamentos Oji":
@@ -138,7 +141,12 @@ def verify(browser, url, role, width):
             assert "xl/workbook.xml" in workbook.namelist()
     page.locator(".tab", has_text="CT-e e NFS-e").click()
     if role == "adm":
-        page.locator("#nt-audit-button").click()
+        if width <= 700:
+            page.get_by_role("button", name="Mais", exact=True).click()
+            page.get_by_role("button", name="Ferramentas", exact=True).click()
+            page.locator("#dropdown-acoes-mobile").get_by_role("button", name="Auditoria").click()
+        else:
+            page.locator("#nt-audit-button").click()
         expect(page.locator("#nt-audit-content")).to_contain_text("Nenhuma alteração registrada.")
         page.keyboard.press("Escape")
         page.locator("tr", has_text="90001").locator(".vei-inp").fill("DEF1G23")
@@ -153,6 +161,8 @@ def verify(browser, url, role, width):
         expect(page.locator(".tab", has_text="Importar")).to_be_hidden()
         expect(page.locator("tr", has_text="90001").locator(".vei-inp")).to_have_attribute("readonly", "")
         assert not changes
+    if width <= 700:
+        page.get_by_role("button", name="Mais", exact=True).click()
     page.get_by_role("button", name="Sair", exact=True).click()
     expect(page.locator("#login-bg")).to_be_visible()
     page.goto(url+"#error=access_denied&error_code=otp_expired&error_description=expired")
