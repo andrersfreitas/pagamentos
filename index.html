@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css?v=novatrans4">
+<link rel="stylesheet" href="style.css?v=novatrans5">
 
 </head>
 <body>
@@ -65,8 +65,6 @@
   </button>
 
   <div class="nt-top-icons">
-    <button type="button" aria-label="Buscar CT-e e NFS-e" title="Buscar documentos" onclick="abrirBuscaNovatrans(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>
-    <button type="button" aria-label="Buscar por veículo" title="Buscar por veículo" onclick="abrirBuscaNovatrans(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>
     <button type="button" aria-label="Alertas de vencimento" title="Alertas de vencimento" onclick="abrirAlertasNovatrans()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21h4"/></svg><span id="nt-alerta-ponto" hidden></span></button>
     <button type="button" aria-label="Minha conta" title="Minha conta" onclick="abrirContaNovatrans()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></svg></button>
   </div>
@@ -132,6 +130,22 @@
     </div>
     <div id="nt-situacoes" class="nt-situacoes"></div>
     <p id="nt-sem-vencimento" hidden></p>
+    <section class="nt-veiculos nt-evolucao" aria-labelledby="nt-evolucao-title">
+      <header>
+        <div class="nt-veiculos-titulo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>
+          <h2 id="nt-evolucao-title">Evolução do faturamento</h2>
+        </div>
+        <span id="nt-evolucao-datas" class="nt-evolucao-datas"></span>
+      </header>
+      <p class="nt-evolucao-nota">Pela data de emissão · Mês atual e mês anterior</p>
+      <table>
+        <thead><tr><th scope="col">Tipo de veículo</th><th scope="col" id="nt-evolucao-atual">Atual</th><th scope="col" id="nt-evolucao-anterior">Anterior</th><th scope="col">Variação</th></tr></thead>
+        <tbody id="nt-evolucao-total"></tbody>
+        <tbody id="nt-evolucao-tipos"></tbody>
+      </table>
+      <button type="button" class="btn btn-ghost nt-evolucao-expandir" aria-expanded="false" aria-controls="nt-evolucao-tipos" onclick="alternarTiposEvolucao(this)">Ver por tipo de veículo</button>
+    </section>
     <section class="nt-veiculos" aria-labelledby="nt-veiculos-title">
       <header>
         <div class="nt-veiculos-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg><div><h2 id="nt-veiculos-title">Faturamento por veículo</h2><p>Pela data de faturamento</p></div></div>
@@ -748,9 +762,9 @@
   <form method="dialog"><button type="submit" class="btn">Fechar</button></form>
 </dialog>
 <script src="js/data.js"></script>
-<script src="js/utils.js"></script>
+<script src="js/utils.js?v=novatrans5"></script>
 <script src="js/ui-core.js?v=conferencia"></script>
-<script src="js/conferencia.js?v=4"></script>
+<script src="js/conferencia.js?v=5"></script>
 <script src="js/consolidado.js?v=novatrans4"></script>
 <script src="js/oji.js"></script>
 <script src="js/pdf-relatorios.js?v=novatrans4"></script>
@@ -758,7 +772,7 @@
 <script src="js/dashboard.js?v=novatrans4"></script>
 <script src="js/supabase.js?v=conferencia3"></script>
 <script src="js/export.js"></script>
-<script src="js/app-init.js"></script>
+<script src="js/app-init.js?v=novatrans5"></script>
 <script src="js/frota.js"></script>
 <dialog id="nt-audit-dialog" style="width:min(850px,94vw);max-height:85vh;overflow:auto;border:1px solid #aaa;border-radius:12px;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Histórico de alterações</h2><button type="button" onclick="document.getElementById('nt-audit-dialog').close()">Fechar</button></div><p>Últimas 100 operações registradas.</p><div id="nt-audit-content"></div></dialog>
 </body>

@@ -150,3 +150,8 @@ function calcVenc(em){
 // Recalcular status com hoje real
 CONS.forEach(recalcStatus);
 
+
+function normalizarBuscaFrete(valor) {
+  return String(valor || '').normalize('NFD').replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('pt-BR').trim().replace(/\s+/g, ' ');
+}

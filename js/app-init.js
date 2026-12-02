@@ -348,9 +348,9 @@ function blocoVeiculoResumo(v, lbl, r){
 }
 
 function filtrarFrete(){
-  var q = (document.getElementById('frete-busca').value||'').toLowerCase();
+  var q = normalizarBuscaFrete(document.getElementById('frete-busca').value);
   _freteFiltrado = FRETE.filter(function(r){
-    var texto = fmtRota(r).toLowerCase();
+    var texto = normalizarBuscaFrete(fmtRota(r));
     return !q || texto.indexOf(q)>=0;
   });
   sortFreteArr();
