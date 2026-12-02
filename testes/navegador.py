@@ -103,7 +103,9 @@ def verify(browser, url, role, width):
     page.locator("#login-input").press("Enter")
     expect(page.locator("#login-bg")).to_be_hidden()
     assert page.evaluate("CONS.length") == 2
-    page.locator("#nt-mes").fill("2026-01")
+    expect(page.locator("#nt-mes")).to_have_value("2026-10")
+    expect(page.locator("#nt-veiculos-linhas")).to_contain_text("ABC1D23")
+    expect(page.locator("#nt-faturado-total")).to_contain_text("340,15")
     expect(page.locator("#nt-situacoes .nt-situacao")).to_have_count(4)
     if width <= 700:
         page.get_by_role("button", name="Mais", exact=True).click()
