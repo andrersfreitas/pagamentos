@@ -295,7 +295,7 @@ function carregarDados(){
           CONS.push(recalcStatus({
             id:r.id, doc:r.doc, tipo:r.tipo, em:r.em, venc:venc,
             pgto:r.pgto, val:r.val===null?null:Number(r.val), vei:r.vei,
-            cancelado:!!r.cancelado
+            cancelado:!!r.cancelado, tomador:r.tomador || r.cliente || null
           }));
         });
 
