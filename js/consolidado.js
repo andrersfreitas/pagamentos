@@ -21,15 +21,20 @@ function af(){
   var q=document.getElementById('fD').value.trim().toLowerCase();
   var verCanc=_incluirCancelados();
   cS.fil=CONS.filter(function(r){
+    if (escopoConferencia && (
+      !documentoNoPeriodo(r, escopoConferencia.periodo) ||
+      (escopoConferencia.cliente !== 'todos' && clienteConferencia(r) !== escopoConferencia.cliente) ||
+      statusConferencia(r, escopoConferencia.hoje) !== escopoConferencia.status
+    )) return false;
     if(r.cancelado&&!verCanc) return false;
     if(tipos.length&&tipos.indexOf(r.tipo)<0) return false;
-    if(stats.length&&stats.indexOf(r.stKey)<0) return false;
+    if(stats.length&&stats.indexOf(statusDocumentoConsulta(r).stKey)<0) return false;
     if(veics.length&&veics.indexOf(r.vei)<0) return false;
     if(meses.length&&meses.indexOf(r.em?r.em.slice(0,7):'')<0) return false;
     if(q&&String(r.doc).indexOf(q)<0) return false;
     return true;
   });
-  sortC(); cS.pg=0; renderC(); renderCards(cS.fil);
+  sortC(); cS.pg=0; renderC(); renderCards(cS.fil.map(function(doc){return Object.assign({},doc,statusDocumentoConsulta(doc));}));
 }
 
 function sortC(){
@@ -61,6 +66,7 @@ function renderC(){
     em.style.display='none';
     tb.innerHTML=sl.map(function(r){
       var idx=CONS.indexOf(r);
+      var status=statusDocumentoConsulta(r);
       var veiCell='<div class="vei-cell">'
         +'<input class="vei-inp" id="vi'+idx+'" value="'+ntEscape(r.vei||'')+'"'+(_perfilAtual==='adm'?'':' readonly')+' placeholder="\u2014" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===\'Enter\')saveVei('+idx+')">'
         +'<button class="vei-ok" onclick="saveVei('+idx+')" title="Salvar placa">&#10003;</button>'
@@ -74,7 +80,7 @@ function renderC(){
         '<td>'+(r.pgto?fD(r.pgto):'<span class="muted">\u2014</span>')+'</td>'+
         '<td class="nc">'+fR(r.val)+'</td>'+
         '<td>'+veiCell+'</td>'+
-        '<td><span class="badge '+stCls(r.stKey)+'">'+r.stLbl+'</span></td>'+
+        '<td><span class="badge '+stCls(status.stKey)+'">'+status.stLbl+'</span></td>'+
         '<td>'+btnCanc+'<button class="btn-del" onclick="excluirDoc('+idx+')" title="Excluir documento">&#x2715;</button></td></tr>';
     }).join('');
   }

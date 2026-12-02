@@ -6,7 +6,26 @@ function toggleNovatransMenu(force) {
   nav.querySelector('.nt-more').setAttribute('aria-expanded', String(aberto));
 }
 
-function resumoConferencia(documentos, mes, hoje) {
+var rotulosConferencia = {ok: 'Pago no prazo', late: 'Pago com atraso', due: 'Vencidos', open: 'A vencer'};
+var escopoConferencia = null;
+
+function statusConferencia(doc, hoje) {
+  if (!doc.venc) return null;
+  if (doc.pgto) return doc.pgto <= doc.venc ? 'ok' : 'late';
+  return doc.venc < hoje ? 'due' : 'open';
+}
+
+function documentoNoPeriodo(doc, periodo) {
+  return !!(periodo && !doc.cancelado && /^\d{4}-(0[1-9]|1[0-2])-/.test(doc.em || '') &&
+    doc.em.slice(0, periodo.length) === periodo);
+}
+
+function clienteConferencia(doc) {
+  var nome = String(doc.tomador || '').trim();
+  return nome ? 'cliente:' + nome : 'sem';
+}
+
+function resumoConferencia(documentos, periodo, hoje) {
   var situacoes = {ok: {n: 0, centavos: 0}, late: {n: 0, centavos: 0},
     due: {n: 0, centavos: 0}, open: {n: 0, centavos: 0}};
   var veiculos = new Map();
@@ -15,7 +34,7 @@ function resumoConferencia(documentos, mes, hoje) {
   var semVencimento = 0;
 
   documentos.forEach(function(doc) {
-    if (doc.cancelado || !doc.em || doc.em.slice(0, 7) !== mes) return;
+    if (!documentoNoPeriodo(doc, periodo)) return;
     var centavos = Math.round((Number(doc.val) || 0) * 100);
     var placa = String(doc.vei || '').trim().toUpperCase();
     var veiculo = veiculos.get(placa) || {placa: placa, n: 0, centavos: 0};
@@ -28,8 +47,7 @@ function resumoConferencia(documentos, mes, hoje) {
       semVencimento++;
       return;
     }
-    var chave = doc.pgto ? (doc.pgto <= doc.venc ? 'ok' : 'late')
-      : (doc.venc < hoje ? 'due' : 'open');
+    var chave = statusConferencia(doc, hoje);
     situacoes[chave].n++;
     situacoes[chave].centavos += centavos;
     if (!doc.pgto && doc.venc === hoje) vencemHoje++;
@@ -42,28 +60,40 @@ function resumoConferencia(documentos, mes, hoje) {
     })};
 }
 
-function renderConferencia() {
+function renderConferencia(trocouAno) {
   var periodo = document.getElementById('nt-mes');
   if (!periodo) return;
   var data = getToday();
   var hoje = [data.getFullYear(), String(data.getMonth() + 1).padStart(2, '0'),
     String(data.getDate()).padStart(2, '0')].join('-');
-  var selecionado = periodo.value;
+  var ano = document.getElementById('nt-ano');
+  var anoAnterior = ano.value;
+  var mesAnterior = periodo.value;
   var meses = Array.from(new Set(CONS.filter(function(doc) {
-    return !doc.cancelado && /^\d{4}-(0[1-9]|1[0-2])-/.test(doc.em || '');
+    return documentoNoPeriodo(doc, (doc.em || '').slice(0, 7));
   }).map(function(doc) { return doc.em.slice(0, 7); }))).sort().reverse();
+  var anos = Array.from(new Set(meses.map(function(mes) { return mes.slice(0, 4); })));
+  ano.replaceChildren();
+  anos.forEach(function(valor) { ano.add(new Option(valor, valor)); });
+  ano.disabled = !anos.length;
+  if (!anos.length) ano.add(new Option('Sem faturamento', ''));
+  ano.value = anos.includes(anoAnterior) ? anoAnterior : (anos[0] || '');
+  var mesesDoAno = meses.filter(function(mes) { return mes.slice(0, 4) === ano.value; });
   var rotuloMes = new Intl.DateTimeFormat('pt-BR', {month: 'long', year: 'numeric'});
-  periodo.replaceChildren();
-  meses.forEach(function(mes) {
+  periodo.replaceChildren(new Option('Ano inteiro', ano.value));
+  mesesDoAno.forEach(function(mes) {
     periodo.add(new Option(rotuloMes.format(new Date(mes + '-01T12:00:00')), mes));
   });
-  periodo.disabled = !meses.length;
-  if (!meses.length) periodo.add(new Option('Sem meses com faturamento', ''));
-  periodo.value = meses.includes(selecionado) ? selecionado : (meses[0] || '');
+  periodo.disabled = !mesesDoAno.length;
+  periodo.value = trocouAno || mesAnterior === ano.value ? ano.value
+    : (mesesDoAno.includes(mesAnterior) ? mesAnterior : (mesesDoAno[0] || ''));
+  var periodoSelecionado = periodo.value;
+  var rotuloPeriodo = periodoSelecionado.length === 4 ? 'Ano inteiro de ' + ano.value
+    : (periodo.selectedOptions[0] ? periodo.selectedOptions[0].text : '');
   var clientes = document.getElementById('nt-cliente');
   var clienteSelecionado = clientes.value;
   var registros = CONS.filter(function(doc) {
-    return !doc.cancelado && doc.em && doc.em.slice(0, 7) === periodo.value;
+    return documentoNoPeriodo(doc, periodoSelecionado);
   });
   var nomes = Array.from(new Set(registros.map(function(doc) {
     return String(doc.tomador || '').trim();
@@ -77,24 +107,29 @@ function renderConferencia() {
     return opcao.value === clienteSelecionado;
   }) ? clienteSelecionado : 'todos';
   var filtrados = registros.filter(function(doc) {
-    var nome = String(doc.tomador || '').trim();
-    return clientes.value === 'todos' || clientes.value === (nome ? 'cliente:' + nome : 'sem');
+    return clientes.value === 'todos' || clientes.value === clienteConferencia(doc);
   });
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
-  var resumo = resumoConferencia(filtrados, periodo.value, hoje);
+  var resumo = resumoConferencia(filtrados, periodoSelecionado, hoje);
   var cards = document.getElementById('nt-situacoes');
   cards.replaceChildren();
   document.getElementById('nt-alerta-ponto').hidden = !(resumo.vencemHoje || resumo.situacoes.due.n);
   document.getElementById('nt-alertas-texto').textContent =
-    'No mês selecionado: ' + resumo.situacoes.due.n + ' em atraso · ' + resumo.vencemHoje + ' com vencimento hoje.';
-  [['ok', 'Pago no prazo'], ['late', 'Pago com atraso'], ['due', 'Vencidos'],
-    ['open', 'A vencer']].forEach(function(item) {
+    'No período selecionado: ' + resumo.situacoes.due.n + ' em atraso · ' + resumo.vencemHoje + ' com vencimento hoje.';
+  Object.entries(rotulosConferencia).forEach(function(item) {
     var info = resumo.situacoes[item[0]];
-    var card = document.createElement('article');
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.disabled = !info.n;
+    card.onclick = function() {
+      abrirDocumentosConferencia(item[0], periodoSelecionado, rotuloPeriodo, clientes.value, clientes.selectedOptions[0].text, hoje);
+    };
     card.className = 'nt-situacao nt-' + item[0];
-    var titulo = document.createElement('h2');
+    var titulo = document.createElement('span');
+    titulo.className = 'nt-situacao-titulo';
     titulo.textContent = item[1];
-    var quantidade = document.createElement('p');
+    var quantidade = document.createElement('span');
+    quantidade.className = 'nt-situacao-contagem';
     quantidade.textContent = info.n + (info.n === 1 ? ' lançamento' : ' lançamentos');
     var valor = document.createElement('strong');
     valor.textContent = moeda.format(info.centavos / 100);
@@ -116,6 +151,12 @@ function renderConferencia() {
       aviso.className = 'nt-vence-hoje';
       aviso.textContent = resumo.vencemHoje + (resumo.vencemHoje === 1 ? ' vence hoje' : ' vencem hoje');
       card.appendChild(aviso);
+    }
+    if (info.n) {
+      var acao = document.createElement('span');
+      acao.className = 'nt-card-acao';
+      acao.textContent = 'Ver documentos →';
+      card.appendChild(acao);
     }
     cards.appendChild(card);
   });
@@ -139,7 +180,40 @@ function renderConferencia() {
   });
 }
 
+function abrirDocumentosConferencia(status, periodo, rotuloPeriodo, cliente, nomeCliente, hoje) {
+  escopoConferencia = {status: status, periodo: periodo, cliente: cliente, hoje: hoje};
+  ['tipo', 'status', 'veiculo', 'mes'].forEach(function(id) {
+    document.querySelectorAll('#ms-' + id + ' input').forEach(function(campo) {
+      campo.checked = false;
+    });
+    msChecked[id] = [];
+    updLbl(id);
+  });
+  document.getElementById('fD').value = '';
+  document.getElementById('f-canc').checked = false;
+  document.getElementById('nt-filtro-origem-texto').textContent =
+    [rotulosConferencia[status], rotuloPeriodo, nomeCliente].join(' · ');
+  document.getElementById('nt-filtro-origem').hidden = false;
+  af();
+  showTab('consolidado');
+  document.getElementById('nt-filtro-origem').scrollIntoView({block: 'nearest'});
+}
+
+function limparEscopoConferencia() {
+  if (!escopoConferencia) return;
+  escopoConferencia = null;
+  document.getElementById('nt-filtro-origem').hidden = true;
+  af();
+}
+
+function statusDocumentoConsulta(doc) {
+  if (!escopoConferencia) return {stKey: doc.stKey, stLbl: doc.stLbl};
+  var chave = statusConferencia(doc, escopoConferencia.hoje);
+  return {stKey: chave, stLbl: rotulosConferencia[chave]};
+}
+
 function abrirBuscaNovatrans(veiculo) {
+  limparEscopoConferencia();
   showTab('consolidado');
   if (veiculo) {
     var campo = document.getElementById('ms-veiculo');

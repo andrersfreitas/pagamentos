@@ -57,7 +57,7 @@ function buildCardsResumo(s, cardFn){
   // com um único grupo (ex: só "Vencido"), o Total seria idêntico e redundante.
   var gruposComDados=[s.tok.length,s.tlate.length,s.tdue.length,s.topen.length].filter(function(n){return n>0;}).length;
   if(gruposComDados>1)
-    cards+=cardFn('#1c1917','Total',fR(s.total),s.n+' documentos');
+    cards+=cardFn('#102033','Total',fR(s.total),s.n+' documentos');
   // Só mostra cada status se tiver pelo menos 1 documento
   if(s.tok.length)
     cards+=cardFn('#16a34a','Pago em dia',fR(s.tok.reduce(function(a,r){return a+r.val;},0)),s.tok.length+' doc(s)');
@@ -178,19 +178,19 @@ function buildPDFHTML(data){
         +'<td style="padding:5px 8px;text-align:right;color:'+(d.val-d.pval>0?'#dc2626':'#a8a29e')+'">'+fR(d.val-d.pval)+'</td>'
         +'<td style="padding:5px 8px;text-align:center;color:'+(d.due>0?'#dc2626':'#78716c')+'">'+d.due+'</td>'
         +'<td style="padding:5px 8px"><div style="display:flex;align-items:center;gap:6px">'
-        +'<div style="flex:1;height:6px;background:#f5f5f4;border-radius:3px"><div style="width:'+pct+'%;height:6px;background:'+(pct>=80?'#16a34a':pct>=50?'#d97706':'#dc2626')+';border-radius:3px"></div></div>'
-        +'<span style="font-size:10px;color:#78716c;min-width:28px">'+pct+'%</span></div></td></tr>';
+        +'<div style="flex:1;height:6px;background:#edf2f8;border-radius:3px"><div style="width:'+pct+'%;height:6px;background:'+(pct>=80?'#16a34a':pct>=50?'#d97706':'#dc2626')+';border-radius:3px"></div></div>'
+        +'<span style="font-size:10px;color:#465970;min-width:28px">'+pct+'%</span></div></td></tr>';
     }).join('');
-    veiHTML='<h2 style="font-size:13px;font-weight:700;margin:20px 0 8px;color:#1c1917;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Resumo por Ve\u00edculo</h2>'
+    veiHTML='<h2 style="font-size:13px;font-weight:700;margin:20px 0 8px;color:#102033;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Resumo por Ve\u00edculo</h2>'
       +'<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px">'
-      +'<thead><tr style="background:#f5f5f4">'
-      +'<th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Placa</th>'
-      +'<th style="padding:5px 8px;text-align:center;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Docs</th>'
-      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Emitido</th>'
-      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Pago</th>'
-      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">A receber</th>'
-      +'<th style="padding:5px 8px;text-align:center;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Vencidos</th>'
-      +'<th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">% Pago</th>'
+      +'<thead><tr style="background:#edf2f8">'
+      +'<th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Placa</th>'
+      +'<th style="padding:5px 8px;text-align:center;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Docs</th>'
+      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Emitido</th>'
+      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Pago</th>'
+      +'<th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">A receber</th>'
+      +'<th style="padding:5px 8px;text-align:center;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Vencidos</th>'
+      +'<th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">% Pago</th>'
       +'</tr></thead><tbody>'+vRows+'</tbody></table>';
   }
 
@@ -224,7 +224,7 @@ function buildPDFHTML(data){
     barSVG+='</svg>';
 
     grafHTML='<div style="margin-bottom:20px">'
-      +'<div style="font-size:11px;font-weight:600;color:#78716c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Volume por status (R$)</div>'
+      +'<div style="font-size:11px;font-weight:600;color:#465970;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Volume por status (R$)</div>'
       +barSVG+'</div>';
   }
 
@@ -247,20 +247,20 @@ function buildPDFHTML(data){
     +'<title>Relat\u00f3rio de Pagamentos \u2014 NFS-e &amp; CTe</title>'
     +'<style>'
     +'*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-    +'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#1c1917;padding:24px}'
+    +'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#102033;padding:24px}'
     +'@media print{body{padding:0}@page{margin:14mm}}'
     +'</style></head><body>'
 
     // Cabeçalho
-    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #1c1917">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #df5200">'
     +'<div>'
-    +'<div style="font-size:20px;font-weight:700;color:#1c1917">Relat\u00f3rio de Pagamentos</div>'
-    +'<div style="font-size:12px;color:#78716c;margin-top:3px">NFS-e &amp; CTe &mdash; Novatrans Log\u00edstica</div>'
+    +'<div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#a63b00;margin-bottom:5px">NOVATRANS</div><div style="font-size:20px;font-weight:700;color:#102033">Relat\u00f3rio de Pagamentos</div>'
+    +'<div style="font-size:12px;color:#465970;margin-top:3px">NFS-e &amp; CTe &mdash; Novatrans Log\u00edstica</div>'
     +'</div>'
     +'<div style="text-align:right">'
-    +'<div style="font-size:11px;color:#78716c">Gerado em</div>'
-    +'<div style="font-size:12px;font-weight:600;color:#1c1917">'+gerado+'</div>'
-    +'<div style="font-size:11px;color:#78716c;margin-top:2px">'+s.n+' documentos selecionados</div>'
+    +'<div style="font-size:11px;color:#465970">Gerado em</div>'
+    +'<div style="font-size:12px;font-weight:600;color:#102033">'+gerado+'</div>'
+    +'<div style="font-size:11px;color:#465970;margin-top:2px">'+s.n+' documentos selecionados</div>'
     +'</div></div>'
 
     // Alerta vencidos — ocupa o topo, no lugar onde ficavam os cards
@@ -285,17 +285,17 @@ function buildPDFHTML(data){
     +agingHTML
 
     // Tabela
-    +'<h2 style="font-size:13px;font-weight:700;margin-bottom:8px;color:#1c1917;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Documentos</h2>'
+    +'<h2 style="font-size:13px;font-weight:700;margin-bottom:8px;color:#102033;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Documentos</h2>'
     +'<table style="width:100%;border-collapse:collapse;font-size:11px">'
-    +'<thead><tr style="background:#f5f5f4">'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Doc</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Tipo</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Emiss\u00e3o</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Vencimento</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Pagamento</th>'
-    +'<th style="padding:6px 8px;text-align:right;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Valor</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Ve\u00edculo</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Status</th>'
+    +'<thead><tr style="background:#edf2f8">'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Doc</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Tipo</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Emiss\u00e3o</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Vencimento</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Pagamento</th>'
+    +'<th style="padding:6px 8px;text-align:right;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Valor</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Ve\u00edculo</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Status</th>'
     +'</tr></thead>'
     +'<tbody>'+rows+'</tbody>'
     +'</table>'
@@ -309,8 +309,8 @@ function buildPDFHTML(data){
 function pdfCard(cor,lbl,val,sub){
   return '<div style="border-left:3px solid '+cor+';padding:8px 14px;background:#fff;border:1px solid #e7e5e4;border-left:4px solid '+cor+';border-radius:0 8px 8px 0;min-width:130px">'
     +'<div style="font-size:9px;font-weight:600;color:'+cor+';text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">'+lbl+'</div>'
-    +'<div style="font-size:16px;font-weight:700;color:#1c1917;margin-bottom:2px;font-variant-numeric:tabular-nums">'+val+'</div>'
-    +'<div style="font-size:10px;color:#78716c">'+sub+'</div>'
+    +'<div style="font-size:16px;font-weight:700;color:#102033;margin-bottom:2px;font-variant-numeric:tabular-nums">'+val+'</div>'
+    +'<div style="font-size:10px;color:#465970">'+sub+'</div>'
     +'</div>';
 }
 
@@ -329,7 +329,7 @@ function gerarPDFConsolidado(){
   if(!cS.fil.length){alert('Nenhum documento encontrado com os filtros atuais.');return;}
   var w=window.open('','_blank');
   if(!w){alert('Pop-up bloqueado. Permita pop-ups para este site.');return;}
-  w.document.write(buildPDFHTML(cS.fil));
+  w.document.write(buildPDFHTML(cS.fil.map(function(doc){return Object.assign({},doc,statusDocumentoConsulta(doc));})));
   w.document.close();
   w.onload=function(){w.print();};
 }
@@ -365,19 +365,19 @@ function buildPDFHTMLOji(data){
     +'<title>Relat\u00f3rio de Pagamentos Oji</title>'
     +'<style>'
     +'*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-    +'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#1c1917;padding:24px}'
+    +'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;color:#102033;padding:24px}'
     +'@media print{body{padding:0}@page{margin:14mm}}'
     +'</style></head><body>'
 
-    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #1c1917">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #df5200">'
     +'<div>'
-    +'<div style="font-size:20px;font-weight:700;color:#1c1917">Relat\u00f3rio de Pagamentos Oji</div>'
-    +'<div style="font-size:12px;color:#78716c;margin-top:3px">Novatrans Log\u00edstica</div>'
+    +'<div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#a63b00;margin-bottom:5px">NOVATRANS</div><div style="font-size:20px;font-weight:700;color:#102033">Relat\u00f3rio de Pagamentos Oji</div>'
+    +'<div style="font-size:12px;color:#465970;margin-top:3px">Novatrans Log\u00edstica</div>'
     +'</div>'
     +'<div style="text-align:right">'
-    +'<div style="font-size:11px;color:#78716c">Gerado em</div>'
-    +'<div style="font-size:12px;font-weight:600;color:#1c1917">'+gerado+'</div>'
-    +'<div style="font-size:11px;color:#78716c;margin-top:2px">'+data.length+' lan\u00e7amentos selecionados</div>'
+    +'<div style="font-size:11px;color:#465970">Gerado em</div>'
+    +'<div style="font-size:12px;font-weight:600;color:#102033">'+gerado+'</div>'
+    +'<div style="font-size:11px;color:#465970;margin-top:2px">'+data.length+' lan\u00e7amentos selecionados</div>'
     +'</div></div>'
 
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">'
@@ -387,16 +387,16 @@ function buildPDFHTMLOji(data){
     +pdfCard('#2563eb','Saldo l\u00edquido',fR(tP-tC),'sa\u00edda efetiva')
     +'</div>'
 
-    +'<h2 style="font-size:13px;font-weight:700;margin-bottom:8px;color:#1c1917;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Lan\u00e7amentos</h2>'
+    +'<h2 style="font-size:13px;font-weight:700;margin-bottom:8px;color:#102033;border-bottom:1px solid #e7e5e4;padding-bottom:6px">Lan\u00e7amentos</h2>'
     +'<table style="width:100%;border-collapse:collapse;font-size:11px">'
-    +'<thead><tr style="background:#f5f5f4">'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Doc</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Data</th>'
-    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Tipo</th>'
-    +'<th style="padding:6px 8px;text-align:right;font-size:10px;font-weight:600;color:#78716c;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Valor</th>'
+    +'<thead><tr style="background:#edf2f8">'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Doc</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Data</th>'
+    +'<th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Tipo</th>'
+    +'<th style="padding:6px 8px;text-align:right;font-size:10px;font-weight:600;color:#465970;text-transform:uppercase;border-bottom:1px solid #e7e5e4">Valor</th>'
     +'</tr></thead>'
     +'<tbody>'+rows+'</tbody>'
-    +'<tfoot><tr style="border-top:2px solid #e7e5e4;background:#f5f5f4">'
+    +'<tfoot><tr style="border-top:2px solid #e7e5e4;background:#edf2f8">'
     +'<td colspan="3" style="padding:7px 8px;font-weight:700">Saldo l\u00edquido</td>'
     +'<td style="padding:7px 8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:'+(tP-tC>0?'#dc2626':'#16a34a')+'">'+fR(tP-tC)+'</td>'
     +'</tr></tfoot>'

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css?v=conferencia3">
+<link rel="stylesheet" href="style.css?v=novatrans4">
 
 </head>
 <body>
@@ -121,6 +121,9 @@
     <h1 id="nt-conferencia-title">Conferência financeira</h1>
     <div class="nt-filtros">
     <label class="nt-periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5m8-5v5"/></svg>
+      <select id="nt-ano" aria-label="Ano de faturamento" onchange="renderConferencia(true)"></select>
+    </label>
+    <label class="nt-periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5m8-5v5"/></svg>
       <select id="nt-mes" aria-label="Mês de faturamento" onchange="renderConferencia()"></select>
     </label>
     <label class="nt-periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 20v-2c0-6 14-6 14 0v2m1-16a3 3 0 0 1 0 6m1 3c3 1 4 3 4 6"/></svg>
@@ -135,10 +138,10 @@
         <div>Total <strong id="nt-faturado-total"></strong></div>
       </header>
       <table>
-        <thead><tr><th scope="col">Veículo</th><th scope="col">Documentos</th><th scope="col">Faturado no mês</th></tr></thead>
+        <thead><tr><th scope="col">Veículo</th><th scope="col">Documentos</th><th scope="col">Faturado no período</th></tr></thead>
         <tbody id="nt-veiculos-linhas"></tbody>
       </table>
-      <p id="nt-sem-dados" hidden>Nenhum documento faturado neste mês.</p>
+      <p id="nt-sem-dados" hidden>Nenhum documento faturado neste período.</p>
     </section>
   </section>
 
@@ -156,6 +159,7 @@
 <!-- CONSOLIDADO -->
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page">
+  <h1 class="nt-page-title">Dashboard</h1>
 
   <!-- Linha 1: KPIs principais -->
   <div class="cards" id="dash-kpis"></div>
@@ -205,6 +209,11 @@
 </div>
 
 <div id="page-consolidado" class="page">
+  <h1 class="nt-page-title">CT-e e NFS-e</h1>
+  <aside class="nt-filtro-origem" id="nt-filtro-origem" hidden>
+    <span id="nt-filtro-origem-texto"></span>
+    <button type="button" class="btn btn-ghost" onclick="limparEscopoConferencia()">Remover filtro do painel</button>
+  </aside>
   <div class="cards" id="cards-cons"></div>
   <div class="panel">
     <div class="filters">
@@ -274,6 +283,7 @@
 
 <!-- PAGAMENTOS OJI -->
 <div id="page-oji" class="page">
+  <h1 class="nt-page-title">Pagamentos OJI</h1>
   <div class="cards" id="cards-oji"></div>
   <div class="panel" style="padding:20px;margin-bottom:16px">
     <div style="font-size:13px;font-weight:600;color:#1c1917;margin-bottom:12px">Pagamentos por data</div>
@@ -337,6 +347,7 @@
 
 <!-- PDF -->
 <div id="page-pdf" class="page">
+  <h1 class="nt-page-title">Relatório PDF</h1>
   <div class="panel" style="padding:22px;margin-bottom:16px">
     <div style="font-size:15px;font-weight:600;margin-bottom:16px">&#x1F4CB; Configurar relat&#xF3;rio</div>
 
@@ -402,6 +413,7 @@
 
 <!-- IMPORTAR -->
 <div id="page-upload" class="page">
+  <h1 class="nt-page-title">Importar Dados</h1>
 
   <!-- IMPORTAR ARQUIVOS -->
   <div class="panel" style="padding:22px;margin-bottom:16px">
@@ -479,6 +491,7 @@
 
 <!-- ═══ TABELA DE FRETE (consulta + cadastro, isolada do restante do sistema) ═══ -->
 <div id="page-frete" class="page">
+  <h1 class="nt-page-title">Tabela de Frete</h1>
   <!-- Total de rotas + Coletas Adicionais, mesma linha de 3 colunas -->
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px" id="frete-resumo-grid">
     <div class="cards" id="cards-frete" style="display:contents"></div>
@@ -540,6 +553,7 @@
 
 <!-- ═══ PISO MÍNIMO ANTT ═══ -->
 <div id="page-piso" class="page">
+  <h1 class="nt-page-title">Piso ANTT</h1>
   <div class="panel" style="padding:20px 24px">
     <h2 style="font-size:15px;margin-bottom:4px">Coeficientes ANTT</h2>
     <p style="font-size:12px;color:#78716c;margin-bottom:16px">Cadastre o CC (custo fixo) e o CCD (R$/km) vigentes na resolu&#xE7;&#xE3;o da ANTT em vigor. Esses valores s&#xE3;o reajustados periodicamente &mdash; atualize aqui sempre que sair uma nova resolu&#xE7;&#xE3;o.</p>
@@ -736,12 +750,12 @@
 <script src="js/data.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/ui-core.js?v=conferencia"></script>
-<script src="js/conferencia.js?v=3"></script>
-<script src="js/consolidado.js"></script>
+<script src="js/conferencia.js?v=4"></script>
+<script src="js/consolidado.js?v=novatrans4"></script>
 <script src="js/oji.js"></script>
-<script src="js/pdf-relatorios.js"></script>
+<script src="js/pdf-relatorios.js?v=novatrans4"></script>
 <script src="js/import.js"></script>
-<script src="js/dashboard.js?v=conferencia"></script>
+<script src="js/dashboard.js?v=novatrans4"></script>
 <script src="js/supabase.js?v=conferencia3"></script>
 <script src="js/export.js"></script>
 <script src="js/app-init.js"></script>
