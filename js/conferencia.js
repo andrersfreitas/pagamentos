@@ -10,7 +10,7 @@ var rotulosConferencia = {ok: 'Pago no prazo', late: 'Pago com atraso', due: 'Ve
 var escopoConferencia = null;
 
 function statusConferencia(doc, hoje) {
-  if (!doc.venc) return null;
+  if (doc.cancelado || !doc.venc) return null;
   if (doc.pgto) return doc.pgto <= doc.venc ? 'ok' : 'late';
   return doc.venc < hoje ? 'due' : 'open';
 }
@@ -25,16 +25,30 @@ function clienteConferencia(doc) {
   return nome ? 'cliente:' + nome : 'sem';
 }
 
-function resumoConferencia(documentos, periodo, hoje) {
-  var situacoes = {ok: {n: 0, centavos: 0}, late: {n: 0, centavos: 0},
-    due: {n: 0, centavos: 0}, open: {n: 0, centavos: 0}};
-  var veiculos = new Map();
-  var total = 0;
+function resumoVencimentosConferencia(documentos, hoje) {
+  var situacoes = {due: {n: 0, centavos: 0}, open: {n: 0, centavos: 0}};
   var vencemHoje = 0;
   var semVencimento = 0;
 
   documentos.forEach(function(doc) {
-    if (!documentoNoPeriodo(doc, periodo)) return;
+    if (doc.cancelado || doc.pgto) return;
+    var chave = statusConferencia(doc, hoje);
+    if (!chave) {
+      semVencimento++;
+      return;
+    }
+    situacoes[chave].n++;
+    situacoes[chave].centavos += Math.round((Number(doc.val) || 0) * 100);
+    if (doc.venc === hoje) vencemHoje++;
+  });
+  return {situacoes: situacoes, vencemHoje: vencemHoje, semVencimento: semVencimento};
+}
+
+function resumoVeiculosConferencia(documentos) {
+  var veiculos = new Map();
+  var total = 0;
+
+  documentos.forEach(function(doc) {
     var centavos = Math.round((Number(doc.val) || 0) * 100);
     var placa = String(doc.vei || '').trim().toUpperCase();
     var veiculo = veiculos.get(placa) || {placa: placa, n: 0, centavos: 0};
@@ -42,22 +56,11 @@ function resumoConferencia(documentos, periodo, hoje) {
     veiculo.centavos += centavos;
     veiculos.set(placa, veiculo);
     total += centavos;
-
-    if (!doc.venc) {
-      semVencimento++;
-      return;
-    }
-    var chave = statusConferencia(doc, hoje);
-    situacoes[chave].n++;
-    situacoes[chave].centavos += centavos;
-    if (!doc.pgto && doc.venc === hoje) vencemHoje++;
   });
 
-  return {situacoes: situacoes, total: total, vencemHoje: vencemHoje,
-    semVencimento: semVencimento,
-    veiculos: Array.from(veiculos.values()).sort(function(a, b) {
-      return b.centavos - a.centavos || a.placa.localeCompare(b.placa);
-    })};
+  return {total: total, veiculos: Array.from(veiculos.values()).sort(function(a, b) {
+    return b.centavos - a.centavos || a.placa.localeCompare(b.placa);
+  })};
 }
 
 function alternarFiltrosConferencia(botao) {
@@ -118,22 +121,23 @@ function renderConferencia(trocouAno) {
     return clientes.value === 'todos' || clientes.value === clienteConferencia(doc);
   });
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
-  var resumo = resumoConferencia(filtrados, periodoSelecionado, hoje);
+  var resumo = resumoVeiculosConferencia(filtrados);
+  var vencimentos = resumoVencimentosConferencia(CONS, hoje);
   renderGraficoFinanceiro(CONS, periodoSelecionado, data, clientes.value, moeda);
   renderEvolucaoFaturamento(data, clientes.value, moeda);
   var cards = document.getElementById('nt-situacoes');
   cards.replaceChildren();
-  document.getElementById('nt-alerta-ponto').hidden = !(resumo.vencemHoje || resumo.situacoes.due.n);
+  document.getElementById('nt-alerta-ponto').hidden = !(vencimentos.vencemHoje || vencimentos.situacoes.due.n);
   document.getElementById('nt-alertas-texto').textContent =
-    'No período selecionado: ' + resumo.situacoes.due.n + ' em atraso · ' + resumo.vencemHoje + ' com vencimento hoje.';
+    'Todos os períodos e clientes: ' + vencimentos.situacoes.due.n + ' em atraso · ' + vencimentos.vencemHoje + ' com vencimento hoje.';
   ['due', 'open'].forEach(function(chave) {
     var item = [chave, rotulosConferencia[chave]];
-    var info = resumo.situacoes[item[0]];
+    var info = vencimentos.situacoes[item[0]];
     var card = document.createElement('button');
     card.type = 'button';
     card.disabled = !info.n;
     card.onclick = function() {
-      abrirDocumentosConferencia(item[0], periodoSelecionado, rotuloPeriodo, clientes.value, clientes.selectedOptions[0].text, hoje);
+      abrirDocumentosConferencia(item[0], hoje);
     };
     card.className = 'nt-situacao nt-' + item[0];
     var titulo = document.createElement('span');
@@ -157,10 +161,10 @@ function renderConferencia(trocouAno) {
     }[item[0]]);
     icone.appendChild(traço);
     card.append(icone, titulo, quantidade, valor);
-    if (item[0] === 'open' && resumo.vencemHoje) {
+    if (item[0] === 'open' && vencimentos.vencemHoje) {
       var aviso = document.createElement('span');
       aviso.className = 'nt-vence-hoje';
-      aviso.textContent = resumo.vencemHoje + (resumo.vencemHoje === 1 ? ' vence hoje' : ' vencem hoje');
+      aviso.textContent = vencimentos.vencemHoje + (vencimentos.vencemHoje === 1 ? ' vence hoje' : ' vencem hoje');
       card.appendChild(aviso);
     }
     if (info.n) {
@@ -172,8 +176,8 @@ function renderConferencia(trocouAno) {
     cards.appendChild(card);
   });
   var semVencimento = document.getElementById('nt-sem-vencimento');
-  semVencimento.hidden = !resumo.semVencimento;
-  semVencimento.textContent = 'Documentos sem data de vencimento: ' + resumo.semVencimento;
+  semVencimento.hidden = !vencimentos.semVencimento;
+  semVencimento.textContent = 'Documentos em aberto sem data de vencimento: ' + vencimentos.semVencimento;
   document.getElementById('nt-faturado-total').textContent = moeda.format(resumo.total / 100);
   var placas = resumo.veiculos.filter(function(veiculo) { return !!veiculo.placa; }).length;
   document.getElementById('nt-veiculos-chip').textContent = placas + (placas === 1 ? ' veículo' : ' veículos');
@@ -193,8 +197,8 @@ function renderConferencia(trocouAno) {
   });
 }
 
-function abrirDocumentosConferencia(status, periodo, rotuloPeriodo, cliente, nomeCliente, hoje) {
-  escopoConferencia = {status: status, periodo: periodo, cliente: cliente, hoje: hoje};
+function abrirDocumentosConferencia(status, hoje) {
+  escopoConferencia = {status: status, hoje: hoje};
   ['tipo', 'status', 'veiculo', 'mes'].forEach(function(id) {
     document.querySelectorAll('#ms-' + id + ' input').forEach(function(campo) {
       campo.checked = false;
@@ -205,7 +209,7 @@ function abrirDocumentosConferencia(status, periodo, rotuloPeriodo, cliente, nom
   document.getElementById('fD').value = '';
   document.getElementById('f-canc').checked = false;
   document.getElementById('nt-filtro-origem-texto').textContent =
-    [rotulosConferencia[status], rotuloPeriodo, nomeCliente].join(' · ');
+    rotulosConferencia[status] + ' · Todos os períodos e clientes';
   document.getElementById('nt-filtro-origem').hidden = false;
   af();
   showTab('consolidado');
