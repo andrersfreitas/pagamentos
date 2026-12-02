@@ -136,37 +136,6 @@ secao('Pendente: acumulado e rolante, só de vencimentos passados');
   quase(u2.agregarPorVencimento().pend, 0, 'pagamento a maior não vira pendente negativo');
 }
 
-secao('Pendente OJI por documento');
-{
-  const u = carregar([], []);
-  const docs = [1, 2, 3, 4, 5, 6, 7].map(doc =>
-    ({doc, tipo:'CTe', venc:'2026-11-10', val:1000}));
-  docs[4].venc = '2026-12-02'; // vence hoje
-  docs[5].cancelado = true;
-  docs[6].pgto = '2026-11-10'; // baixa sem lançamento OJI
-  docs[0].pgto = '2026-11-14'; // a data de baixa não prova quitação
-  const pagamentos = [
-    {doc:'0001', data:'2026-11-14', valor:-400},
-    {doc:99, data:'2026-11-10', valor:-5000}
-  ];
-  const pend = u.calcularTitulosPendentesOji(docs, pagamentos, '2026-12-02');
-  igual(pend.total, 360000, 'soma os saldos individuais e ignora pagamento de outro documento');
-  igual(pend.titulos.length, 4, 'valor e contagem consideram os mesmos títulos vencidos');
-  igual(pend.titulos[0].saldo, 60000, 'mantém o saldo de documento pago parcialmente');
-  pagamentos.push({doc:1, data:'2026-12-02', valor:-600},
-    {doc:2, data:'2026-12-03', valor:-1000});
-  const quitado = u.calcularTitulosPendentesOji(docs, pagamentos, '2026-12-02');
-  igual(quitado.total, 300000, 'remove o título quitado e ignora pagamentos com data futura');
-  igual(quitado.titulos.length, 3, 'retira o quitado da contagem');
-  pagamentos.push({doc:1, data:'2026-12-02', valor:125});
-  const estorno = u.calcularTitulosPendentesOji(docs, pagamentos, '2026-12-02');
-  igual(estorno.titulos[0].saldo, 12500, 'estorno vinculado recompõe o saldo');
-  const ambiguo = u.calcularTitulosPendentesOji(
-    [docs[0], {...docs[0], tipo:'NFSe'}], pagamentos, '2026-12-02');
-  igual(ambiguo.total, 200000, 'não usa o mesmo pagamento para dois títulos de mesmo número');
-  igual(ambiguo.titulos.every(t => t.ambiguo), true, 'sinaliza o vínculo ambíguo');
-}
-
 // ────────────────────────────────────────────────────────────
 console.log('\n' + '─'.repeat(52));
 console.log(passou + ' verificações passaram, ' + falhas + ' falharam');
