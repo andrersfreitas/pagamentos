@@ -10,6 +10,10 @@ function renderDashboard(){
   var aval=_st.vOpen;
   var dueVal=_st.vDue;
   var tickCte=_st.tickCte, nCte=_st.nCte, tickNfs=_st.tickNfs, nNfs=_st.nNfs;
+  var totalPagos=tok+tlate;
+  function pct(parte, total, base){
+    return total>0 ? ' · '+(parte/total*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% '+base : '';
+  }
 
   // próximo vencimento
   var proxDocs=data.filter(function(r){return r.stKey==='open'&&r.venc;}).sort(function(a,b){return a.venc<b.venc?-1:1;});
@@ -22,19 +26,16 @@ function renderDashboard(){
   // ── KPIs linha 1 ──
   document.getElementById('dash-kpis').innerHTML=
     dkpi('','Total emitido',fR(tval),data.length+' documentos')+
-    dkpi('ok','Total recebido',fR(pval),(tok+tlate)+' documentos')+
-    dkpi('danger','Em atraso',fR(dueVal),tdue+' vencido(s)','irParaConsolidado([\'due\'])')+
-    dkpi('accent','A vencer',fR(aval),topen+' documento(s)','irParaConsolidado([\'open\'])')+
-    dkpi('accent','Próx. vencimento',proxNext?fR(proxValTotal):'—',proxLbl,'irParaConsolidado([\'open\'])')+
-    dkpi('late','Pago c/ atraso',tlate,'de '+(tok+tlate)+' pagos')+
-    dkpi('','% Recebido',tval>0?Math.round(pval/tval*100)+'%':'0%','do volume total');
+    dkpi('ok','Total recebido',fR(pval),totalPagos+' documentos'+pct(pval,tval,'do emitido'))+
+    dkpi('danger','Em atraso',fR(dueVal),tdue+' vencido(s)'+pct(dueVal,tval,'do emitido'),'irParaConsolidado([\'due\'])')+
+    dkpi('accent','A vencer',fR(aval),topen+' documento(s)'+pct(aval,tval,'do emitido'),'irParaConsolidado([\'open\'])')+
+    dkpi('accent','Próx. vencimento',proxNext?fR(proxValTotal):'—',proxLbl+pct(proxValTotal,tval,'do emitido'),'irParaConsolidado([\'open\'])')+
+    dkpi('late','Pago c/ atraso',tlate,'De '+totalPagos+' pagos'+pct(tlate,totalPagos,'dos pagos'));
 
   // ── KPIs linha 2 — métricas avançadas ──
   document.getElementById('dash-kpis2').innerHTML=
     dkpi('','PMR',pmr+' dias','prazo médio de recebimento')+
-    dkpi(txInad>10?'danger':txInad>5?'late':'ok','Inadimplência',txInad+'%',tdue+' doc(s) vencido(s)')+
-    dkpi('','Ticket médio CTe',nCte?fR(tickCte/nCte):'—',nCte+' CTe')+
-    dkpi('','Ticket médio NFS-e',nNfs?fR(tickNfs/nNfs):'—',nNfs+' NFS-e');
+    dkpi(txInad>10?'danger':txInad>5?'late':'ok','Inadimplência',Number(txInad).toLocaleString('pt-BR')+'%',tdue+' doc(s) vencido(s)');
 
   // ── Gráfico mensal ──
   var meses={};
