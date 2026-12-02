@@ -103,6 +103,8 @@ def verify(browser, url, role, width):
     page.locator("#login-input").press("Enter")
     expect(page.locator("#login-bg")).to_be_hidden()
     assert page.evaluate("CONS.length") == 2
+    if width <= 700:
+        page.locator(".nt-filtros-botao").click()
     expect(page.locator("#nt-mes")).to_have_value("2026-10")
     expect(page.locator("#nt-ano")).to_have_value("2026")
     page.locator("#nt-mes").select_option("2026")

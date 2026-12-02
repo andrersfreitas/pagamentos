@@ -45,7 +45,9 @@ function renderGraficoFinanceiro(documentos, periodo, data, cliente, moeda) {
   var escala = escalaGraficoFinanceiro(meses);
   var eixo = document.getElementById('nt-grafico-eixo');
   var botoes = document.getElementById('nt-grafico-meses');
-  var leitura = document.getElementById('nt-grafico-valores');
+  var mesSelecionado = document.getElementById('nt-grafico-mes-selecionado');
+  var valorFaturado = document.getElementById('nt-grafico-valor-faturado');
+  var valorRecebido = document.getElementById('nt-grafico-valor-recebido');
   var mesCurto = new Intl.DateTimeFormat('pt-BR', {month: 'short'});
   var mesCompleto = new Intl.DateTimeFormat('pt-BR', {month: 'long', year: 'numeric'});
   var moedaCurta = new Intl.NumberFormat('pt-BR', {
@@ -89,8 +91,9 @@ function renderGraficoFinanceiro(documentos, periodo, data, cliente, moeda) {
     Array.from(botoes.children).forEach(function(botao, i) {
       botao.setAttribute('aria-pressed', String(i === indice));
     });
-    leitura.textContent = mesCompleto.format(mes.inicio) + ' · Faturado: ' +
-      moeda.format(mes.faturado / 100) + ' · Recebido: ' + moeda.format(mes.recebido / 100);
+    mesSelecionado.textContent = mesCompleto.format(mes.inicio);
+    valorFaturado.textContent = moeda.format(mes.faturado / 100);
+    valorRecebido.textContent = moeda.format(mes.recebido / 100);
   }
   meses.forEach(function(mes, i) {
     var botao = document.createElement('button');
