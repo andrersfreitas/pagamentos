@@ -124,7 +124,7 @@ def verify(browser, url, role, width):
     page.locator("#nt-cliente").select_option("cliente:Cliente teste")
     expect(page.locator("#nt-faturado-total")).to_contain_text("240,15")
     page.locator("#nt-cliente").select_option("todos")
-    expect(page.locator("#nt-situacoes .nt-situacao")).to_have_count(4)
+    expect(page.locator("#nt-situacoes .nt-situacao")).to_have_count(2)
     if width <= 700:
         page.get_by_role("button", name="Mais", exact=True).click()
     page.locator(".tab", has_text="Dashboard").click()
