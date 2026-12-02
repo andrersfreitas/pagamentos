@@ -928,3 +928,19 @@ body.modo-consulta #btn-drive{display:none!important}
 @media(min-width:701px){
   #page-home .nt-situacao{min-height:0}
 }
+
+@media(max-width:700px){
+  #nt-tabs .nt-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  #nt-tabs .nt-more svg{width:20px;height:20px;fill:currentColor;flex:none}
+  html[data-theme="dark"] body #nt-tabs{background:#102033;border-top-color:#344a63;color:#e2ebf7}
+  html[data-theme="dark"] body #nt-tabs :is(.tab,.nt-more,.nt-menu-titulo){color:#e2ebf7}
+  html[data-theme="dark"] body #nt-tabs .tab.active,
+  html[data-theme="dark"] body #nt-tabs .nt-more[aria-expanded="true"]{
+    background:#24374d;color:#ffab79!important
+  }
+  html[data-theme="dark"] body #nt-tabs.nt-menu-aberto .tab:not(:nth-child(1)):not(:nth-child(3)):not(:nth-child(4)),
+  html[data-theme="dark"] body #nt-tabs.nt-menu-aberto :is(.nt-tema-menu,.nt-ferramentas,.nt-sair-menu){
+    background:#192b40;color:#e2ebf7;border-color:#344a63
+  }
+  html[data-theme="dark"] body #nt-tabs.nt-menu-aberto .nt-versao{color:#adbed1}
+}
