@@ -54,9 +54,8 @@ function renderO(){
   // Cards OJI: Faturado / Pago / Saldo / Pendente
   var _ativos=consAtivos();
   var _ag=agregarPorVencimento();
-  var kFat=_ag.fat, kPago=_ag.pago, kSaldo=_ag.saldo;
-  var pendentes = resumoPendentesOji();
-  function ojiCard(cls,icon,label,val,valCls,sub,desc,acao){
+  var kFat=_ag.fat, kPago=_ag.pago, kSaldo=_ag.saldo, kPend=_ag.pend;
+  function ojiCard(cls,icon,label,val,valCls,sub,desc){
     return '<div class="card oji-kpi '+cls+'">'
       +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
         +'<div class="oji-kpi-icon">'+icon+'</div>'
@@ -70,47 +69,14 @@ function renderO(){
   }
   var kSaldoAbs=fR(Math.abs(kSaldo));
   var saldoSub=kSaldo<0?'pagou mais que o faturado':'a receber no total';
-  var nDocsPend=pendentes.titulos.length;
+  var nDocsPend=_ativos.filter(function(r){ return r.stKey==='due'; }).length;
   var nDocsSaldo=_ativos.filter(function(r){ return r.stKey==='due'||r.stKey==='open'; }).length;
   document.getElementById('cards-oji').innerHTML=
     ojiCard('oji-kpi-fat','\ud83d\udcc4','Faturado',fR(kFat),'accent',_ativos.length+' documentos','Valor total faturado por data can\u00f4nica de vencimento, independente da data de pagamento.')+
     ojiCard('oji-kpi-pago','\u2713','Pago',fR(kPago),'ok',PAG_OJI.filter(function(r){return r.valor<0;}).length+' pagamentos','Valor total efetivamente recebido no per\u00edodo, normalizado para a data can\u00f4nica correspondente.')+
     ojiCard('oji-kpi-saldo','\u23f1','Saldo',kSaldoAbs,'late',nDocsSaldo+' doc(s) em aberto','<span class="oji-kpi-lbl" style="display:inline">SALDO = FATURADO \u2013 PAGO</span><br>'+fR(kFat)+' \u2013 '+fR(kPago))+
-    ojiCard('oji-kpi-pend','&#9888;','Pendente',fR(pendentes.total / 100),'danger',
-      nDocsPend + (nDocsPend === 1 ? ' documento vencido com saldo' : ' documentos vencidos com saldo'),
-      'Soma dos valores ainda não pagos dos documentos vencidos.',
-      '<button type="button" class="oji-ver-pendentes" onclick="abrirPendentesOji()" aria-haspopup="dialog">Ver documentos →</button>');
-  if (document.getElementById('oji-pendentes').open) preencherPendentesOji(pendentes);
+    ojiCard('oji-kpi-pend','\u26a0','Pendente',fR(kPend),'danger',nDocsPend+' documento(s) vencido(s)','Saldo n\u00e3o pago de cada vencimento passado, acumulado e rolante.');
   renderOjiResumoDatas();
-}
-
-function resumoPendentesOji() {
-  var data = getToday();
-  var hoje = data.getFullYear() + '-' + String(data.getMonth() + 1).padStart(2, '0') +
-    '-' + String(data.getDate()).padStart(2, '0');
-  return calcularTitulosPendentesOji(CONS, PAG_OJI, hoje);
-}
-
-function preencherPendentesOji(pendentes) {
-  var linhas = document.getElementById('oji-pendentes-linhas');
-  linhas.replaceChildren();
-  document.getElementById('oji-pendentes-total').textContent = pendentes.titulos.length
-    ? fR(pendentes.total / 100) + ' em aberto · ' + pendentes.titulos.length + ' documento(s)'
-    : 'Nenhum documento vencido com saldo em aberto.';
-  document.getElementById('oji-pendentes-tabela').hidden = !pendentes.titulos.length;
-  document.getElementById('oji-pendentes-aviso').hidden = !pendentes.titulos.some(function(titulo) { return titulo.ambiguo; });
-  pendentes.titulos.forEach(function(titulo) {
-    var linha = linhas.insertRow();
-    [titulo.doc, titulo.tipo, fD(titulo.venc), fR(titulo.faturado / 100),
-      fR(titulo.abatido / 100), fR(titulo.saldo / 100)].forEach(function(valor) {
-      linha.insertCell().textContent = valor == null ? '—' : valor;
-    });
-  });
-}
-
-function abrirPendentesOji() {
-  preencherPendentesOji(resumoPendentesOji());
-  document.getElementById('oji-pendentes').showModal();
 }
 
 var _ojiAccOpen=null;
@@ -141,7 +107,7 @@ function renderOjiResumoDatas(){
     +'<span style="'+TH+'color:#2563eb">Faturado</span>'
     +'<span style="'+TH+'color:#16a34a">Pago</span>'
     +'<span style="'+TH+'color:#d97706">Saldo \u24d8</span>'
-    +'<span style="'+TH+'color:#dc2626">Saldo vencido acum. \u24d8</span>'
+    +'<span style="'+TH+'color:#dc2626">Pendente \u24d8</span>'
     +'<span style="'+TH+'color:#a8a29e;text-align:right;padding-right:0">Docs</span>'
     +'<span></span>'
   +'</div>';
@@ -172,7 +138,7 @@ function renderOjiResumoDatas(){
         +'<span style="'+TH+'color:#2563eb">Faturado</span>'
         +'<span style="'+TH+'color:#16a34a">Pago</span>'
         +'<span style="'+TH+'color:#d97706">Saldo</span>'
-        +'<span style="'+TH+'color:#dc2626">Saldo vencido acum.</span>'
+        +'<span style="'+TH+'color:#dc2626">Pendente acum.</span>'
         +'<span style="'+TH+'color:#a8a29e;text-align:right;padding-right:0">Docs</span>'
         +'<span></span>'
       +'</div>';
@@ -215,7 +181,7 @@ function renderOjiResumoDatas(){
     +legItem('#2563eb','\ud83d\udcc4','Faturado','Total faturado por data can\u00f4nica de vencimento (10, 20 ou \u00faltimo dia do m\u00eas \u226430).')
     +legItem('#16a34a','\u2713','Pago','Total pago via OJI, normalizado para a mesma data can\u00f4nica.')
     +legItem('#d97706','\u23f1','Saldo','Faturado \u2212 Pago. Verde = pagou mais que o faturado.')
-    +legItem('#dc2626','\u26a0','Saldo vencido acumulado','Saldo de vencimentos passados acumulado e rolante.')
+    +legItem('#dc2626','\u26a0','Pendente','Saldo de vencimentos passados acumulado e rolante.')
   +'</div>';
   el.innerHTML=html;
 }
