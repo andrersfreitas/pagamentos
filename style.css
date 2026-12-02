@@ -841,3 +841,12 @@ body.modo-consulta #btn-drive{display:none!important}
 #oji-pendentes-tabela table{width:100%;white-space:nowrap}
 #oji-pendentes-total{font-weight:750;margin-top:8px}
 #oji-pendentes-aviso{margin-top:8px;color:var(--nt-accent)}
+
+.nt-email-acoes{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:10px 0}
+#nt-email{width:min(94vw,660px);max-height:90vh;background:var(--nt-surface,#fff);color:var(--nt-ink,#102033)}
+#nt-email-form{display:grid;gap:7px;margin-top:12px}
+#nt-email-form label{font-size:13px;font-weight:700}
+#nt-email-form :is(input,textarea){width:100%;border:1px solid var(--nt-line,#d9e2ec);border-radius:8px;padding:9px;background:var(--nt-surface,#fff);color:inherit;font:inherit}
+#nt-email-mensagem{resize:vertical}
+#nt-email-aviso{margin:0;color:var(--nt-muted,#465970)}
+@media(max-width:420px){.nt-email-acoes .btn{max-width:100%;height:auto;min-height:34px;padding:7px 10px;text-align:center}}
