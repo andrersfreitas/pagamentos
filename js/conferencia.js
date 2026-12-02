@@ -111,6 +111,7 @@ function renderConferencia(trocouAno) {
   });
   var moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
   var resumo = resumoConferencia(filtrados, periodoSelecionado, hoje);
+  renderGraficoFinanceiro(CONS, periodoSelecionado, data, clientes.value, moeda);
   renderEvolucaoFaturamento(data, clientes.value, moeda);
   var cards = document.getElementById('nt-situacoes');
   cards.replaceChildren();

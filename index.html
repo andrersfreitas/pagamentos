@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Novatrans 2.0 | Financeiro</title>
-<link rel="stylesheet" href="style.css?v=2.0.1">
+<link rel="stylesheet" href="style.css?v=2.0.3">
 
 </head>
 <body>
@@ -104,7 +104,7 @@
   <button type="button" class="tab" onclick="showTab('frete')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v13H2zm12 5h4l4 4v4h-8M5 21h2m11 0h2"/></svg><span>Tabela de Frete</span></button>
   <button type="button" class="tab" onclick="showTab('piso')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7 1h14M4 6h16M5 6l-3 8h6zm14 0-3 8h6z"/></svg><span>Piso ANTT</span></button>
   <div class="nt-nav-brand" aria-hidden="true"><span></span>NOVATRANS</div>
-  <small class="nt-versao">v2.0.2 · Homologação</small>
+  <small class="nt-versao">v2.0.3 · Homologação</small>
   <strong class="nt-menu-titulo">Mais</strong>
   <button type="button" class="nt-ferramentas" onclick="event.stopPropagation(); toggleNovatransMenu(false); toggleMenuAcoesMobile()">Ferramentas</button>
   <button type="button" class="nt-tema-menu" onclick="document.getElementById('tema-box').showModal()">Aparência</button>
@@ -131,11 +131,29 @@
     </div>
     <div id="nt-situacoes" class="nt-situacoes"></div>
     <p id="nt-sem-vencimento" hidden></p>
-    <section class="nt-veiculos nt-evolucao" aria-labelledby="nt-evolucao-title">
+    <section class="nt-veiculos nt-grafico" aria-labelledby="nt-grafico-titulo">
+      <header>
+        <h2 id="nt-grafico-titulo">Faturamento × recebimentos</h2>
+        <ul class="nt-grafico-legenda" aria-label="Legenda">
+          <li><span aria-hidden="true"></span> Faturamento</li>
+          <li><span aria-hidden="true"></span> Recebimentos</li>
+        </ul>
+      </header>
+      <p id="nt-grafico-periodo" class="nt-grafico-periodo"></p>
+      <div class="nt-grafico-grade">
+        <div id="nt-grafico-eixo" class="nt-grafico-eixo" aria-hidden="true"></div>
+        <svg id="nt-grafico-linhas" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="nt-grafico-meses" class="nt-grafico-meses" role="group" aria-label="Ver valores por mês"></div>
+      </div>
+      <p id="nt-grafico-valores" class="nt-grafico-valores" role="status"></p>
+      <p class="nt-grafico-nota">Faturamento pela emissão · Recebimentos pelo pagamento registrado</p>
+    </section>
+    <details class="nt-veiculos nt-evolucao nt-resumo-retratil">
+      <summary id="nt-evolucao-title">Evolução do faturamento</summary>
       <header>
         <div class="nt-veiculos-titulo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>
-          <h2 id="nt-evolucao-title">Evolução do faturamento</h2>
+
         </div>
         <span id="nt-evolucao-datas" class="nt-evolucao-datas"></span>
       </header>
@@ -146,10 +164,11 @@
         <tbody id="nt-evolucao-tipos"></tbody>
       </table>
       <button type="button" class="btn btn-ghost nt-evolucao-expandir" aria-expanded="false" aria-controls="nt-evolucao-tipos" onclick="alternarTiposEvolucao(this)">Ver por tipo de veículo</button>
-    </section>
-    <section class="nt-veiculos" aria-labelledby="nt-veiculos-title">
+    </details>
+    <details class="nt-veiculos nt-resumo-retratil">
+      <summary id="nt-veiculos-title">Faturamento por veículo</summary>
       <header>
-        <div class="nt-veiculos-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg><div><h2 id="nt-veiculos-title">Faturamento por veículo</h2><p>Pela data de faturamento</p></div></div>
+        <div class="nt-veiculos-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg><div><p>Pela data de faturamento</p></div></div>
         <div>Total <strong id="nt-faturado-total"></strong></div>
       </header>
       <table>
@@ -157,7 +176,7 @@
         <tbody id="nt-veiculos-linhas"></tbody>
       </table>
       <p id="nt-sem-dados" hidden>Nenhum documento faturado neste período.</p>
-    </section>
+    </details>
   </section>
 
   <!-- Seletor de tema -->
@@ -765,7 +784,8 @@
 <script src="js/data.js"></script>
 <script src="js/utils.js?v=novatrans5"></script>
 <script src="js/ui-core.js?v=conferencia"></script>
-<script src="js/conferencia.js?v=5"></script>
+<script src="js/grafico-financeiro.js"></script>
+<script src="js/conferencia.js?v=6"></script>
 <script src="js/consolidado.js?v=novatrans4"></script>
 <script src="js/oji.js?v=2.0.1"></script>
 <script src="js/pdf-relatorios.js?v=novatrans4"></script>
