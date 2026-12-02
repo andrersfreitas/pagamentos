@@ -21,11 +21,8 @@ function af(){
   var q=document.getElementById('fD').value.trim().toLowerCase();
   var verCanc=_incluirCancelados();
   cS.fil=CONS.filter(function(r){
-    if (escopoConferencia && (
-      !documentoNoPeriodo(r, escopoConferencia.periodo) ||
-      (escopoConferencia.cliente !== 'todos' && clienteConferencia(r) !== escopoConferencia.cliente) ||
-      statusConferencia(r, escopoConferencia.hoje) !== escopoConferencia.status
-    )) return false;
+    if (escopoConferencia &&
+      statusConferencia(r, escopoConferencia.hoje) !== escopoConferencia.status) return false;
     if(r.cancelado&&!verCanc) return false;
     if(tipos.length&&tipos.indexOf(r.tipo)<0) return false;
     if(stats.length&&stats.indexOf(statusDocumentoConsulta(r).stKey)<0) return false;

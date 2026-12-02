@@ -976,3 +976,7 @@ body.modo-consulta #btn-drive{display:none!important}
   .nt-resumo-retratil>summary{font-size:15px}
   [data-theme="dark"] #page-home :is(.nt-veiculos,.nt-situacao){border-color:var(--nt-line)}
 }
+
+.nt-vencimentos-nota{margin:0 0 8px;color:var(--nt-muted);font-size:12px}
+#page-home .nt-situacoes{margin-bottom:12px}
+#page-home #nt-sem-vencimento{margin:0 0 10px}
